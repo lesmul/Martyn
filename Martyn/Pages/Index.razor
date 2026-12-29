@@ -1,0 +1,151 @@
+﻿@page "/"
+@inject AppDbContext Db
+@using Microsoft.EntityFrameworkCore
+
+<h3>Wybór okuć okiennych</h3>
+
+<div style="max-width: 500px;">
+
+    <div class="mb-3">
+        <label class="form-label">1. System</label>
+        <select class="form-select" @bind="selectedSystemId" @bind:after="OnSystemChanged">
+            <option value="0">-- Wybierz --</option>
+            @foreach (var s in systems)
+            {
+                <option value="@s.Id">@s.Name</option>
+            }
+        </select>
+    </div>
+
+    @if (selectedSystemId > 0)
+    {
+        <div class="mb-3">
+            <label class="form-label">2. Rodzina</label>
+            <select class="form-select" @bind="selectedFamilyId" @bind:after="OnFamilyChanged">
+                <option value="0">-- Wybierz --</option>
+                @foreach (var f in families)
+                {
+                    <option value="@f.Id">@f.Name</option>
+                }
+            </select>
+        </div>
+    }
+
+    @if (selectedFamilyId > 0)
+    {
+        <div class="mb-3">
+            <label class="form-label">3. Kolor (wybierz wszystkie pasujące)</label>
+            @foreach (var c in colors)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox"
+                           checked="@selectedColorIds.Contains(c.Id)"
+                           @onchange="e => ToggleColor(c.Id, e)" />
+                    <label class="form-check-label">@c.Name</label>
+                </div>
+            }
+        </div>
+    }
+
+    @if (selectedColorIds.Any() && SelectedFamilyName == "imperial")
+    {
+        <div class="mb-3">
+            <label class="form-label">4. a_zamek</label>
+            <select class="form-select" @bind="selectedZamekId">
+                <option value="0">-- Wybierz --</option>
+                @foreach (var z in zamki)
+                {
+                    <option value="@z.Id">@z.Name</option>
+                }
+            </select>
+        </div>
+    }
+
+    <button class="btn btn-primary" disabled="@(!CanProceed || saving)" @onclick="Submit">
+        @(saving ? "Zapisywanie..." : "Zapisz")
+    </button>
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div class="alert alert-success mt-3">@message</div>
+    }
+</div>
+
+@code {
+    private List<SystemItem> systems = new();
+    private List<FamilyItem> families = new();
+    private List<ColorItem> colors = new();
+    private List<ZamekItem> zamki = new();
+
+    private int selectedSystemId = 0;
+    private int selectedFamilyId = 0;
+    private HashSet<int> selectedColorIds = new();
+    private int selectedZamekId = 0;
+
+    private bool saving = false;
+    private string message = "";
+
+    private string SelectedFamilyName =>
+        families.FirstOrDefault(f => f.Id == selectedFamilyId)?.Name ?? "";
+
+    private bool CanProceed => selectedColorIds.Any() && SelectedFamilyName == "imperial";
+
+    protected override async Task OnInitializedAsync()
+    {
+        systems = await Db.Systems.OrderBy(s => s.Id).ToListAsync();
+        families = await Db.Families.OrderBy(f => f.Id).ToListAsync();
+        colors = await Db.Colors.OrderBy(c => c.Id).ToListAsync();
+        zamki = await Db.Zamki.OrderBy(z => z.Id).ToListAsync();
+    }
+
+    private void OnSystemChanged()
+    {
+        selectedFamilyId = 0;
+        selectedColorIds.Clear();
+        selectedZamekId = 0;
+        message = "";
+    }
+
+    private void OnFamilyChanged()
+    {
+        selectedColorIds.Clear();
+        selectedZamekId = 0;
+        message = "";
+    }
+
+    private void ToggleColor(int colorId, ChangeEventArgs e)
+    {
+        if ((bool)e.Value!) selectedColorIds.Add(colorId);
+        else selectedColorIds.Remove(colorId);
+
+        if (!CanProceed) selectedZamekId = 0;
+    }
+
+    private async Task Submit()
+    {
+        saving = true;
+        try
+        {
+            // Pobierz wybrane encje śledzone przez kontekst
+            var selectedColors = await Db.Colors
+                .Where(c => selectedColorIds.Contains(c.Id))
+                .ToListAsync();
+
+            var config = new WindowConfig
+            {
+                SystemItemId = selectedSystemId,
+                FamilyItemId = selectedFamilyId,
+                ZamekItemId = selectedZamekId > 0 ? selectedZamekId : null,
+                Colors = selectedColors
+            };
+
+            Db.WindowConfigs.Add(config);
+            await Db.SaveChangesAsync();
+            message = $"Zapisano (ID: {config.Id})";
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

@@ -1,0 +1,57 @@
+﻿@page "/historia"
+@inject AppDbContext Db
+@using Microsoft.EntityFrameworkCore
+
+<h3>Zapisane konfiguracje</h3>
+
+@if (configs is null)
+{
+    <p>Ładowanie...</p>
+}
+else if (!configs.Any())
+{
+    <p class="text-muted">Brak zapisanych konfiguracji.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>System</th>
+                <th>Rodzina</th>
+                <th>Kolory</th>
+                <th>Zamek</th>
+                <th>Data (UTC)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in configs)
+            {
+                <tr>
+                    <td>@c.Id</td>
+                    <td>@c.SystemItem?.Name</td>
+                    <td>@c.FamilyItem?.Name</td>
+                    <td>@string.Join(", ", c.Colors.Select(x => x.Name))</td>
+                    <td>@c.ZamekItem?.Name</td>
+                    <td>@c.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<WindowConfig>? configs;
+
+    protected override async Task OnInitializedAsync()
+    {
+        configs = await Db.WindowConfigs
+            .Include(c => c.SystemItem)
+            .Include(c => c.FamilyItem)
+            .Include(c => c.ZamekItem)
+            .Include(c => c.Colors)
+            .OrderByDescending(c => c.CreatedAt)
+            .ToListAsync();
+    }
+}

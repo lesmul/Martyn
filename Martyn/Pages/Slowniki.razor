@@ -1,0 +1,401 @@
+﻿@page "/slowniki"
+@inject AppDbContext Db
+@using Microsoft.EntityFrameworkCore
+
+<h3>Słowniki</h3>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="row g-4">
+
+    @* ---------- SYSTEMY ---------- *@
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Systemy</span>
+                <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.System)">+ Dodaj</button>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var s in systems)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @s.Name
+                        <span>
+                            <button class="btn btn-sm btn-outline-secondary me-1"
+                                    @onclick="() => OpenEdit(DictType.System, s.Id, s.Name)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-danger"
+                                    @onclick="() => OpenDelete(DictType.System, s.Id, s.Name)">Usuń</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @* ---------- RODZINY ---------- *@
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Rodziny</span>
+                <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.Family)">+ Dodaj</button>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var f in families)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @f.Name
+                        <span>
+                            <button class="btn btn-sm btn-outline-secondary me-1"
+                                    @onclick="() => OpenEdit(DictType.Family, f.Id, f.Name)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-danger"
+                                    @onclick="() => OpenDelete(DictType.Family, f.Id, f.Name)">Usuń</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @* ---------- KOLORY ---------- *@
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Kolory</span>
+                <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.Color)">+ Dodaj</button>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var c in colors)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @c.Name
+                        <span>
+                            <button class="btn btn-sm btn-outline-secondary me-1"
+                                    @onclick="() => OpenEdit(DictType.Color, c.Id, c.Name)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-danger"
+                                    @onclick="() => OpenDelete(DictType.Color, c.Id, c.Name)">Usuń</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @* ---------- ZAMKI ---------- *@
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Zamki</span>
+                <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.Zamek)">+ Dodaj</button>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var z in zamki)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @z.Name
+                        <span>
+                            <button class="btn btn-sm btn-outline-secondary me-1"
+                                    @onclick="() => OpenEdit(DictType.Zamek, z.Id, z.Name)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-danger"
+                                    @onclick="() => OpenDelete(DictType.Zamek, z.Id, z.Name)">Usuń</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @* ---------- TYP ---------- *@
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Typ (a_typ)</span>
+                <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.Typ)">+ Dodaj</button>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var t in typs)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @t.Name
+                        <span>
+                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.Typ, t.Id, t.Name)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => OpenDelete(DictType.Typ, t.Id, t.Name)">Usuń</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @* ---------- KIERUNEK ---------- *@
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Kierunek (a_kierunek)</span>
+                <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.Kierunek)">+ Dodaj</button>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var k in kierunks)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @k.Name
+                        <span>
+                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.Kierunek, k.Id, k.Name)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => OpenDelete(DictType.Kierunek, k.Id, k.Name)">Usuń</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @* ---------- RODZAJ ---------- *@
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Rodzaj (a_rodzaj)</span>
+                <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.Rodzaj)">+ Dodaj</button>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var r in rodzajs)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @r.Name
+                        <span>
+                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.Rodzaj, r.Id, r.Name)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => OpenDelete(DictType.Rodzaj, r.Id, r.Name)">Usuń</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @* ---------- LISTWA ---------- *@
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Listwa (a_listwa)</span>
+                <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.Listwa)">+ Dodaj</button>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var l in listwas)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @l.Name
+                        <span>
+                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.Listwa, l.Id, l.Name)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => OpenDelete(DictType.Listwa, l.Id, l.Name)">Usuń</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+@* ---------- MODAL: DODAJ / EDYTUJ ---------- *@
+<Modal Visible="modalMode is ModalMode.Add or ModalMode.Edit"
+       Title="@(modalMode == ModalMode.Add ? $"Dodaj {DictLabel}" : $"Edytuj {DictLabel}")"
+       OnConfirm="SaveModal"
+       OnCancel="CloseModal"
+       ConfirmDisabled="@string.IsNullOrWhiteSpace(inputName)">
+    <label class="form-label">Nazwa</label>
+    <input class="form-control" @bind="inputName" />
+</Modal>
+
+@* ---------- MODAL: USUŃ ---------- *@
+<Modal Visible="modalMode == ModalMode.Delete"
+       Title="Potwierdź usunięcie"
+       ConfirmText="Usuń"
+       OnConfirm="ConfirmDelete"
+       OnCancel="CloseModal">
+    <p>Czy na pewno usunąć <strong>@inputName</strong>?</p>
+    <p class="text-muted small">Jeśli element jest używany w konfiguracjach, usunięcie może się nie powieść.</p>
+</Modal>
+
+@code {
+    private List<SystemItem> systems = new();
+    private List<FamilyItem> families = new();
+    private List<ColorItem> colors = new();
+    private List<ZamekItem> zamki = new();
+
+    private List<TypItem> typs = new();
+    private List<KierunekItem> kierunks = new();
+    private List<RodzajItem> rodzajs = new();
+    private List<ListwaItem> listwas = new();
+
+    private enum DictType { System, Family, Color, Zamek, Typ, Kierunek, Rodzaj, Listwa, YesNo }
+
+    private enum ModalMode { None, Add, Edit, Delete }
+
+    private ModalMode modalMode = ModalMode.None;
+    private DictType activeType;
+    private int activeId;
+    private string inputName = "";
+    private string error = "";
+
+    private string DictLabel => activeType switch
+    {
+        DictType.System => "system",
+        DictType.Family => "rodzinę",
+        DictType.Color => "kolor",
+        DictType.Zamek => "zamek",
+        DictType.Typ => "typ",
+        DictType.Kierunek => "kierunek",
+        DictType.Rodzaj => "rodzaj",
+        DictType.Listwa => "listwę",
+        DictType.YesNo => "opcję tak/nie",
+        _ => ""
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Reload();
+    }
+
+    private async Task Reload()
+    {
+        systems = await Db.Systems.OrderBy(x => x.Id).ToListAsync();
+        families = await Db.Families.OrderBy(x => x.Id).ToListAsync();
+        colors = await Db.Colors.OrderBy(x => x.Id).ToListAsync();
+        zamki = await Db.Zamki.OrderBy(x => x.Id).ToListAsync();
+
+        typs = await Db.Typ.OrderBy(x => x.Id).ToListAsync();
+        kierunks = await Db.Kierunk.OrderBy(x => x.Id).ToListAsync();
+        rodzajs = await Db.Rodzaj.OrderBy(x => x.Id).ToListAsync();
+        listwas = await Db.Listwa.OrderBy(x => x.Id).ToListAsync();
+    }
+
+    private void OpenAdd(DictType type)
+    {
+        activeType = type;
+        activeId = 0;
+        inputName = "";
+        modalMode = ModalMode.Add;
+        error = "";
+
+    }
+
+    private void OpenEdit(DictType type, int id, string name)
+    {
+        activeType = type;
+        activeId = id;
+        inputName = name;
+        modalMode = ModalMode.Edit;
+        error = "";
+    }
+
+    private void OpenDelete(DictType type, int id, string name)
+    {
+        activeType = type;
+        activeId = id;
+        inputName = name;
+        modalMode = ModalMode.Delete;
+        error = "";
+    }
+
+    private void CloseModal()
+    {
+        modalMode = ModalMode.None;
+    }
+
+    private async Task SaveModal()
+    {
+        error = "";
+        try
+        {
+            if (modalMode == ModalMode.Add)
+            {
+                switch (activeType)
+                {
+                    case DictType.System: Db.Systems.Add(new SystemItem { Name = inputName }); break;
+                    case DictType.Family: Db.Families.Add(new FamilyItem { Name = inputName }); break;
+                    case DictType.Color: Db.Colors.Add(new ColorItem { Name = inputName }); break;
+                    case DictType.Zamek: Db.Zamki.Add(new ZamekItem { Name = inputName }); break;
+                    case DictType.Typ: Db.Typ.Add(new TypItem { Name = inputName }); break;
+                    case DictType.Kierunek: Db.Kierunk.Add(new KierunekItem { Name = inputName }); break;
+                    case DictType.Rodzaj: Db.Rodzaj.Add(new RodzajItem { Name = inputName }); break;
+                    case DictType.Listwa: Db.Listwa.Add(new ListwaItem { Name = inputName }); break;
+                }
+            }
+            else if (modalMode == ModalMode.Edit)
+            {
+                switch (activeType)
+                {
+                    case DictType.System:
+                        var s = await Db.Systems.FindAsync(activeId); if (s != null) s.Name = inputName;
+                        break;
+                    case DictType.Family:
+                        var f = await Db.Families.FindAsync(activeId); if (f != null) f.Name = inputName;
+                        break;
+                    case DictType.Color:
+                        var c = await Db.Colors.FindAsync(activeId); if (c != null) c.Name = inputName;
+                        break;
+                    case DictType.Zamek:
+                        var z = await Db.Zamki.FindAsync(activeId); if (z != null) z.Name = inputName;
+                        break;
+                    case DictType.Typ:
+                        var t = await Db.Typ.FindAsync(activeId); if (t != null) t.Name = inputName; break;
+                    case DictType.Kierunek:
+                        var k = await Db.Kierunk.FindAsync(activeId); if (k != null) k.Name = inputName; break;
+                    case DictType.Rodzaj:
+                        var r = await Db.Rodzaj.FindAsync(activeId); if (r != null) r.Name = inputName; break;
+                    case DictType.Listwa:
+                        var l = await Db.Listwa.FindAsync(activeId); if (l != null) l.Name = inputName; break;
+                }
+            }
+
+            await Db.SaveChangesAsync();
+            await Reload();
+            CloseModal();
+        }
+        catch (Exception ex)
+        {
+            error = $"Błąd: {ex.Message}";
+        }
+    }
+
+    private async Task ConfirmDelete()
+    {
+        error = "";
+        try
+        {
+            switch (activeType)
+            {
+                case DictType.System:
+                    var s = await Db.Systems.FindAsync(activeId); if (s != null) Db.Systems.Remove(s);
+                    break;
+                case DictType.Family:
+                    var f = await Db.Families.FindAsync(activeId); if (f != null) Db.Families.Remove(f);
+                    break;
+                case DictType.Color:
+                    var c = await Db.Colors.FindAsync(activeId); if (c != null) Db.Colors.Remove(c);
+                    break;
+                case DictType.Zamek:
+                    var z = await Db.Zamki.FindAsync(activeId); if (z != null) Db.Zamki.Remove(z);
+                    break;
+                case DictType.Typ:
+                    var t = await Db.Typ.FindAsync(activeId); if (t != null) Db.Typ.Remove(t); break;
+                case DictType.Kierunek:
+                    var k = await Db.Kierunk.FindAsync(activeId); if (k != null) Db.Kierunk.Remove(k); break;
+                case DictType.Rodzaj:
+                    var r = await Db.Rodzaj.FindAsync(activeId); if (r != null) Db.Rodzaj.Remove(r); break;
+                case DictType.Listwa:
+                    var l = await Db.Listwa.FindAsync(activeId); if (l != null) Db.Listwa.Remove(l); break;
+            }
+
+            await Db.SaveChangesAsync();
+            await Reload();
+            CloseModal();
+        }
+        catch (Exception ex)
+        {
+            error = $"Nie można usunąć — element jest używany w konfiguracjach. ({ex.Message})";
+            CloseModal();
+        }
+    }
+}
