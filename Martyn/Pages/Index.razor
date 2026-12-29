@@ -2,73 +2,605 @@
 @inject AppDbContext Db
 @using Microsoft.EntityFrameworkCore
 
-<h3>Wybór okuć okiennych</h3>
+<style>
+    .okucia-shell {
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem 3rem;
+        color: #111827;
+    }
 
-<div style="max-width: 500px;">
+    .okucia-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
 
-    <div class="mb-3">
-        <label class="form-label">1. System</label>
-        <select class="form-select" @bind="selectedSystemId" @bind:after="OnSystemChanged">
-            <option value="0">-- Wybierz --</option>
-            @foreach (var s in systems)
-            {
-                <option value="@s.Id">@s.Name</option>
-            }
-        </select>
+    .okucia-title {
+        font-size: clamp(1.75rem, 3vw, 2.25rem);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.15;
+        margin: 0 0 0.375rem;
+        color: #111827;
+    }
+
+    .okucia-subtitle {
+        margin: 0;
+        font-size: 0.9375rem;
+        color: #4b5563;
+    }
+
+    .okucia-progress {
+        margin-bottom: 1.5rem;
+    }
+
+    .okucia-progress-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8125rem;
+        color: #4b5563;
+        margin-bottom: 0.5rem;
+    }
+
+    .okucia-progress-track {
+        height: 4px;
+        background: #e2e5eb;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .okucia-progress-fill {
+        height: 100%;
+        background: #1e40af;
+        transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .okucia-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.9fr);
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    @@media (max-width: 900px) {
+        .okucia-grid
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    .okucia-card,
+    .okucia-summary {
+        background: #ffffff;
+        border: 1px solid #e2e5eb;
+        border-radius: 12px;
+        padding: 1.75rem;
+    }
+
+    .okucia-summary {
+        position: sticky;
+        top: 1.5rem;
+    }
+
+    .okucia-step-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.875rem;
+        margin-bottom: 0.875rem;
+    }
+
+    .okucia-step-num {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.75rem;
+        font-weight: 500;
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: #f4f5f7;
+        color: #4b5563;
+        border: 1px solid #e2e5eb;
+    }
+
+        .okucia-step-num.is-active {
+            background: #eff4ff;
+            color: #1e40af;
+            border-color: #bfdbfe;
+        }
+
+        .okucia-step-num.is-done {
+            background: #1e40af;
+            color: #ffffff;
+            border-color: #1e40af;
+        }
+
+    .okucia-label {
+        display: block;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: #111827;
+        line-height: 1.3;
+    }
+
+    .okucia-hint {
+        margin: 0.1875rem 0 0;
+        font-size: 0.8125rem;
+        color: #6b7280;
+    }
+
+    .okucia-divider {
+        height: 1px;
+        background: #eef0f4;
+        margin: 1.5rem 0;
+    }
+
+    .okucia-select {
+        width: 100%;
+        height: 44px;
+        padding: 0 2.5rem 0 0.875rem;
+        font-size: 0.9375rem;
+        font-family: inherit;
+        color: #111827;
+        background-color: #ffffff;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234b5563' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.875rem center;
+        background-size: 16px;
+        border: 1px solid #cbd1dc;
+        border-radius: 8px;
+        appearance: none;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+        .okucia-select:hover {
+            border-color: #94a3b8;
+        }
+
+        .okucia-select:focus-visible {
+            outline: none;
+            border-color: #1e40af;
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.15);
+        }
+
+    .okucia-color-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 0.625rem;
+    }
+
+    .okucia-color-tile {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 0.625rem 0.75rem;
+        min-height: 44px;
+        border: 1px solid #e2e5eb;
+        border-radius: 8px;
+        background: #f8f9fb;
+        cursor: pointer;
+        transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+        .okucia-color-tile:hover {
+            border-color: #cbd1dc;
+            background: #ffffff;
+        }
+
+        .okucia-color-tile.is-selected {
+            border-color: #1e40af;
+            background: #eff4ff;
+        }
+
+    .okucia-checkbox {
+        width: 16px;
+        height: 16px;
+        accent-color: #1e40af;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .okucia-swatch {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        border: 1px solid rgba(17, 24, 39, 0.18);
+        flex-shrink: 0;
+    }
+
+    .okucia-color-name {
+        font-size: 0.875rem;
+        color: #111827;
+        font-weight: 500;
+    }
+
+    .okucia-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 1.75rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid #eef0f4;
+        flex-wrap: wrap;
+    }
+
+    .okucia-btn-primary {
+        height: 44px;
+        padding: 0 1.5rem;
+        border: none;
+        border-radius: 8px;
+        background: #1e40af;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 150ms ease, opacity 150ms ease;
+    }
+
+        .okucia-btn-primary:hover:not(:disabled) {
+            background: #1e3a8a;
+        }
+
+        .okucia-btn-primary:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.25);
+        }
+
+        .okucia-btn-primary:disabled {
+            background: #cbd1dc;
+            color: #4b5563;
+            cursor: not-allowed;
+        }
+
+    .okucia-btn-ghost {
+        height: 40px;
+        padding: 0 1rem;
+        border: 1px solid #cbd1dc;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #111827;
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+        .okucia-btn-ghost:hover {
+            background: #f8f9fb;
+            border-color: #94a3b8;
+        }
+
+    .okucia-action-note {
+        font-size: 0.8125rem;
+        color: #6b7280;
+    }
+
+    .okucia-alert {
+        margin-top: 1rem;
+        padding: 0.875rem 1rem;
+        border-radius: 8px;
+        border: 1px solid #bbf7d0;
+        background: #f0fdf4;
+        color: #15803d;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+    }
+
+    .okucia-alert-check {
+        font-weight: 700;
+    }
+
+    .okucia-summary-title {
+        margin: 0 0 1rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .okucia-summary-list {
+        margin: 0;
+        padding: 0;
+    }
+
+    .okucia-summary-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #eef0f4;
+        font-size: 0.875rem;
+    }
+
+        .okucia-summary-row dt {
+            color: #6b7280;
+        }
+
+        .okucia-summary-row dd {
+            margin: 0;
+            color: #111827;
+            font-weight: 500;
+            text-align: right;
+        }
+
+    .okucia-summary-colors {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .okucia-summary-color-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.8125rem;
+        color: #374151;
+    }
+
+    .okucia-swatch-sm {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        border: 1px solid rgba(17, 24, 39, 0.18);
+        flex-shrink: 0;
+    }
+
+    .okucia-summary-footer {
+        margin: 1.25rem 0 0;
+        font-size: 0.8125rem;
+        color: #6b7280;
+    }
+
+    .okucia-mono {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+    }
+
+    @@keyframes okuciaReveal {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    .okucia-reveal {
+        animation: okuciaReveal 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .okucia-reveal
+
+    {
+        animation: none;
+    }
+
+    .okucia-progress-fill {
+        transition: none;
+    }
+
+    }
+</style>
+
+<PageTitle>Wybór okuć okiennych</PageTitle>
+
+<div class="okucia-shell">
+    <header class="okucia-header">
+        <div>
+            <h1 class="okucia-title">Wybór okuć okiennych</h1>
+            <p class="okucia-subtitle">
+                Dobierz system, rodzinę profili, wykończenie kolorystyczne oraz wariant zamka.
+            </p>
+        </div>
+        <button type="button" class="okucia-btn-ghost" @onclick="ResetForm">
+            Wyczyść wybór
+        </button>
+    </header>
+
+    <div class="okucia-progress" aria-label="Postęp konfiguracji">
+        <div class="okucia-progress-meta">
+            <span>Postęp konfiguracji</span>
+            <span class="okucia-mono">@CompletedSteps / 4</span>
+        </div>
+        <div class="okucia-progress-track">
+            <div class="okucia-progress-fill" style="width: @(CompletedSteps * 25)%"></div>
+        </div>
     </div>
 
-    @if (selectedSystemId > 0)
-    {
-        <div class="mb-3">
-            <label class="form-label">2. Rodzina</label>
-            <select class="form-select" @bind="selectedFamilyId" @bind:after="OnFamilyChanged">
-                <option value="0">-- Wybierz --</option>
-                @foreach (var f in families)
-                {
-                    <option value="@f.Id">@f.Name</option>
-                }
-            </select>
-        </div>
-    }
+    <div class="okucia-grid">
+        <section class="okucia-card">
+            <div class="okucia-step">
+                <div class="okucia-step-head">
+                    <span class="okucia-step-num @(selectedSystemId > 0 ? "is-done" : "is-active")">01</span>
+                    <div>
+                        <label for="systemSelect" class="okucia-label">System</label>
+                        <p class="okucia-hint">Bazowy profil okna użyty w projekcie.</p>
+                    </div>
+                </div>
+                <select id="systemSelect"
+                        class="okucia-select"
+                        @bind="selectedSystemId"
+                        @bind:after="OnSystemChanged">
+                    <option value="0">-- Wybierz --</option>
+                    @foreach (var s in systems)
+                    {
+                        <option value="@s.Id">@s.Name</option>
+                    }
+                </select>
+            </div>
 
-    @if (selectedFamilyId > 0)
-    {
-        <div class="mb-3">
-            <label class="form-label">3. Kolor (wybierz wszystkie pasujące)</label>
-            @foreach (var c in colors)
+            @if (selectedSystemId > 0)
             {
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox"
-                           checked="@selectedColorIds.Contains(c.Id)"
-                           @onchange="e => ToggleColor(c.Id, e)" />
-                    <label class="form-check-label">@c.Name</label>
+                <div class="okucia-divider"></div>
+                <div class="okucia-step okucia-reveal">
+                    <div class="okucia-step-head">
+                        <span class="okucia-step-num @(selectedFamilyId > 0 ? "is-done" : "is-active")">02</span>
+                        <div>
+                            <label for="familySelect" class="okucia-label">Rodzina</label>
+                            <p class="okucia-hint">Wybór zamka (krok 04) dostępny jest dla rodziny imperial.</p>
+                        </div>
+                    </div>
+                    <select id="familySelect"
+                            class="okucia-select"
+                            @bind="selectedFamilyId"
+                            @bind:after="OnFamilyChanged">
+                        <option value="0">-- Wybierz --</option>
+                        @foreach (var f in families)
+                        {
+                            <option value="@f.Id">@f.Name</option>
+                        }
+                    </select>
                 </div>
             }
-        </div>
-    }
 
-    @if (selectedColorIds.Any() && SelectedFamilyName == "imperial")
-    {
-        <div class="mb-3">
-            <label class="form-label">4. a_zamek</label>
-            <select class="form-select" @bind="selectedZamekId">
-                <option value="0">-- Wybierz --</option>
-                @foreach (var z in zamki)
+            @if (selectedFamilyId > 0)
+            {
+                <div class="okucia-divider"></div>
+                <div class="okucia-step okucia-reveal">
+                    <div class="okucia-step-head">
+                        <span class="okucia-step-num @(selectedColorIds.Any() ? "is-done" : "is-active")">03</span>
+                        <div>
+                            <span class="okucia-label">Kolor</span>
+                            <p class="okucia-hint">Wybierz wszystkie pasujące wykończenia.</p>
+                        </div>
+                    </div>
+                    <div class="okucia-color-grid">
+                        @foreach (var c in colors)
+                        {
+                            var isChecked = selectedColorIds.Contains(c.Id);
+                            <label class="okucia-color-tile @(isChecked ? "is-selected" : "")">
+                                <input class="okucia-checkbox"
+                                       type="checkbox"
+                                       checked="@isChecked"
+                                       @onchange="e => ToggleColor(c.Id, e)" />
+                                <span class="okucia-swatch"
+                                      style="background-color: @GetColorSwatch(c.Name);"></span>
+                                <span class="okucia-color-name">@c.Name</span>
+                            </label>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (selectedColorIds.Any() && SelectedFamilyName == "imperial")
+            {
+                <div class="okucia-divider"></div>
+                <div class="okucia-step okucia-reveal">
+                    <div class="okucia-step-head">
+                        <span class="okucia-step-num @(selectedZamekId > 0 ? "is-done" : "is-active")">04</span>
+                        <div>
+                            <label for="zamekSelect" class="okucia-label">a_zamek</label>
+                            <p class="okucia-hint">Opcjonalny wariant zamka dla rodziny imperial.</p>
+                        </div>
+                    </div>
+                    <select id="zamekSelect"
+                            class="okucia-select"
+                            @bind="selectedZamekId">
+                        <option value="0">-- Wybierz --</option>
+                        @foreach (var z in zamki)
+                        {
+                            <option value="@z.Id">@z.Name</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            <div class="okucia-actions">
+                <button type="button"
+                        class="okucia-btn-primary"
+                        disabled="@(!CanProceed || saving)"
+                        @onclick="Submit">
+                    @(saving ? "Zapisywanie..." : "Zapisz")
+                </button>
+
+                @if (selectedFamilyId > 0 && SelectedFamilyName != "imperial")
                 {
-                    <option value="@z.Id">@z.Name</option>
+                    <span class="okucia-action-note">
+                        Zapis jest aktywny wyłącznie dla rodziny „imperial”.
+                    </span>
                 }
-            </select>
-        </div>
-    }
+                else if (selectedSystemId > 0 && !CanProceed)
+                {
+                    <span class="okucia-action-note">
+                        Uzupełnij wymagane kroki, aby zapisać konfigurację.
+                    </span>
+                }
+            </div>
 
-    <button class="btn btn-primary" disabled="@(!CanProceed || saving)" @onclick="Submit">
-        @(saving ? "Zapisywanie..." : "Zapisz")
-    </button>
+            @if (!string.IsNullOrEmpty(message))
+            {
+                <div class="okucia-alert" role="status">
+                    <span class="okucia-alert-check" aria-hidden="true">✓</span>
+                    <span>@message</span>
+                </div>
+            }
+        </section>
 
-    @if (!string.IsNullOrEmpty(message))
-    {
-        <div class="alert alert-success mt-3">@message</div>
-    }
+        <aside class="okucia-summary">
+            <h2 class="okucia-summary-title">Podsumowanie konfiguracji</h2>
+
+            <dl class="okucia-summary-list">
+                <div class="okucia-summary-row">
+                    <dt>System</dt>
+                    <dd>@(SelectedSystemName ?? "Nie wybrano")</dd>
+                </div>
+                <div class="okucia-summary-row">
+                    <dt>Rodzina</dt>
+                    <dd>@(string.IsNullOrEmpty(SelectedFamilyName) ? "Nie wybrano" : SelectedFamilyName)</dd>
+                </div>
+                <div class="okucia-summary-row">
+                    <dt>Kolory</dt>
+                    <dd class="okucia-mono">
+                        @(selectedColorIds.Any() ? $"{selectedColorIds.Count} szt." : "0 szt.")
+                    </dd>
+                </div>
+                <div class="okucia-summary-row">
+                    <dt>a_zamek</dt>
+                    <dd>@(SelectedZamekName ?? "Brak")</dd>
+                </div>
+            </dl>
+
+            @if (selectedColorIds.Any())
+            {
+                <div class="okucia-summary-colors">
+                    @foreach (var c in colors.Where(c => selectedColorIds.Contains(c.Id)))
+                    {
+                        <span class="okucia-summary-color-item">
+                            <span class="okucia-swatch-sm"
+                                  style="background-color: @GetColorSwatch(c.Name);"></span>
+                            @c.Name
+                        </span>
+                    }
+                </div>
+            }
+
+            <p class="okucia-summary-footer">
+                Stan zapisu: @(CanProceed ? "Gotowe do zapisu" : "W trakcie wyboru")
+            </p>
+        </aside>
+    </div>
 </div>
 
 @code {
@@ -85,10 +617,29 @@
     private bool saving = false;
     private string message = "";
 
+    private string? SelectedSystemName =>
+        systems.FirstOrDefault(s => s.Id == selectedSystemId)?.Name;
+
     private string SelectedFamilyName =>
         families.FirstOrDefault(f => f.Id == selectedFamilyId)?.Name ?? "";
 
+    private string? SelectedZamekName =>
+        zamki.FirstOrDefault(z => z.Id == selectedZamekId)?.Name;
+
     private bool CanProceed => selectedColorIds.Any() && SelectedFamilyName == "imperial";
+
+    private int CompletedSteps
+    {
+        get
+        {
+            var count = 0;
+            if (selectedSystemId > 0) count++;
+            if (selectedFamilyId > 0) count++;
+            if (selectedColorIds.Any()) count++;
+            if (selectedZamekId > 0 && SelectedFamilyName == "imperial") count++;
+            return count;
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -115,10 +666,19 @@
 
     private void ToggleColor(int colorId, ChangeEventArgs e)
     {
-        if ((bool)e.Value!) selectedColorIds.Add(colorId);
+        if (e.Value is bool isChecked && isChecked) selectedColorIds.Add(colorId);
         else selectedColorIds.Remove(colorId);
 
         if (!CanProceed) selectedZamekId = 0;
+    }
+
+    private void ResetForm()
+    {
+        selectedSystemId = 0;
+        selectedFamilyId = 0;
+        selectedColorIds.Clear();
+        selectedZamekId = 0;
+        message = "";
     }
 
     private async Task Submit()
@@ -126,7 +686,6 @@
         saving = true;
         try
         {
-            // Pobierz wybrane encje śledzone przez kontekst
             var selectedColors = await Db.Colors
                 .Where(c => selectedColorIds.Contains(c.Id))
                 .ToListAsync();
@@ -147,5 +706,18 @@
         {
             saving = false;
         }
+    }
+
+    private static string GetColorSwatch(string name)
+    {
+        var n = name.ToLowerInvariant();
+        if (n.Contains("9005") || n.Contains("czarn")) return "#18181b";
+        if (n.Contains("7016") || n.Contains("antracyt")) return "#374151";
+        if (n.Contains("9016") || n.Contains("biał") || n.Contains("bial")) return "#f8fafc";
+        if (n.Contains("srebr") || n.Contains("ev1")) return "#cbd5e1";
+        if (n.Contains("szampan") || n.Contains("c32")) return "#b8a58d";
+        if (n.Contains("8019") || n.Contains("brąz") || n.Contains("braz")) return "#3f322c";
+        if (n.Contains("złot") || n.Contains("zlot")) return "#b48a4e";
+        return "#94a3b8";
     }
 }
