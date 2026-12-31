@@ -1,0 +1,98 @@
+﻿@* Components/TableOptionPicker.razor *@
+@inject AppDbContext Db
+
+<div class="mb-3">
+    <label class="form-label">Nazwa tabeli</label>
+    <select class="form-select" @bind="SelectedTable" @bind:after="OnTableChangedAsync">
+        <option value="">-- Wybierz tabelę --</option>
+        @foreach (var t in DictionaryRegistry.Tables)
+        {
+            <option value="@t.TableName">@t.TableName</option>
+        }
+    </select>
+</div>
+
+@if (!string.IsNullOrEmpty(SelectedTable))
+{
+    <div class="mb-3">
+        <label class="form-label">Opcja z tabeli @SelectedTable</label>
+        <select class="form-select" @bind="SelectedOptionId" @bind:after="OnOptionChangedAsync">
+            <option value="0">-- Wybierz opcję --</option>
+            @foreach (var o in options)
+            {
+                <option value="@o.Id">@o.Name</option>
+            }
+        </select>
+    </div>
+}
+
+@code {
+    [Parameter] public string? TableName { get; set; }
+    [Parameter] public int OptionId { get; set; }
+    [Parameter] public EventCallback<(string TableName, int OptionId)> OnChanged { get; set; }
+
+    private string SelectedTable
+    {
+        get => _selectedTable;
+        set => _selectedTable = value;
+    }
+
+    private int SelectedOptionId
+    {
+        get => _selectedOptionId;
+        set => _selectedOptionId = value;
+    }
+
+    private string _selectedTable = "";
+    private int _selectedOptionId;
+    private List<(int Id, string Name)> options = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // Synchronizuj stan z parametrami (gdy rodzic zmienia edytowany rekord)
+        if (!string.IsNullOrEmpty(TableName) && TableName != _selectedTable)
+        {
+            _selectedTable = TableName;
+            await LoadOptionsAsync();
+        }
+        else if (string.IsNullOrEmpty(TableName) && _selectedTable != "")
+        {
+            _selectedTable = "";
+            options.Clear();
+        }
+
+        if (OptionId != _selectedOptionId)
+        {
+            _selectedOptionId = OptionId;
+        }
+    }
+
+    private async Task OnTableChangedAsync()
+    {
+        _selectedOptionId = 0;
+        options.Clear();
+
+        if (!string.IsNullOrEmpty(_selectedTable))
+        {
+            await LoadOptionsAsync();
+        }
+
+        await OnChanged.InvokeAsync((_selectedTable, _selectedOptionId));
+    }
+
+    private async Task OnOptionChangedAsync()
+    {
+        await OnChanged.InvokeAsync((_selectedTable, _selectedOptionId));
+    }
+
+    private async Task LoadOptionsAsync()
+    {
+        var info = DictionaryRegistry.Find(_selectedTable);
+        if (info is null)
+        {
+            options.Clear();
+            return;
+        }
+        options = await info.LoadOptions(Db);
+    }
+}

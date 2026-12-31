@@ -1,7 +1,7 @@
-﻿@* Prosty modal oparty na Bootstrapie *@
+﻿@* Modal.razor *@
 @if (Visible)
 {
-    <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,.5);">
+    <div class="modal show d-block" tabindex="-1" style="background: rgba(0,0,0,.5);">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -13,8 +13,10 @@
                 </div>
                 <div class="modal-footer">
                     <button class="btn btn-secondary" @onclick="OnCancel">Anuluj</button>
-                    <button class="btn btn-primary" @onclick="OnConfirm" disabled="@ConfirmDisabled">
-                        @ConfirmText
+                    <button class="btn btn-primary"
+                            @onclick="HandleConfirm"
+                            disabled="@(ConfirmDisabled || _busy)">
+                        @(_busy ? "Zapisywanie..." : ConfirmText)
                     </button>
                 </div>
             </div>
@@ -30,4 +32,23 @@
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public EventCallback OnConfirm { get; set; }
     [Parameter] public EventCallback OnCancel { get; set; }
+
+    private bool _busy;
+
+    private async Task HandleConfirm()
+    {
+        if (_busy || ConfirmDisabled) return;
+
+        _busy = true;
+        try
+        {
+            // Krótkie opóźnienie, żeby DOM zdążył się ustabilizować po ostatniej zmianie
+            await Task.Yield();
+            await OnConfirm.InvokeAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
 }

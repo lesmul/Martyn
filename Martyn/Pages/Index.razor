@@ -5,7 +5,7 @@
 <style>
     .okucia-shell {
         font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-        max-width: 1120px;
+        max-width: 1180px;
         margin: 0 auto;
         padding: 2rem 1.5rem 3rem;
         color: #111827;
@@ -62,18 +62,15 @@
 
     .okucia-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.9fr);
+        grid-template-columns: minmax(0, 1.48fr) minmax(300px, 0.92fr);
         gap: 1.5rem;
         align-items: start;
     }
 
-    @@media (max-width: 900px) {
-        .okucia-grid
-
-    {
-        grid-template-columns: 1fr;
-    }
-
+    @@media (max-width: 960px) {
+        .okucia-grid {
+            grid-template-columns: 1fr;
+        }
     }
 
     .okucia-card,
@@ -92,8 +89,15 @@
     .okucia-step-head {
         display: flex;
         align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .okucia-step-title-wrap {
+        display: flex;
+        align-items: flex-start;
         gap: 0.875rem;
-        margin-bottom: 0.875rem;
     }
 
     .okucia-step-num {
@@ -125,12 +129,29 @@
             border-color: #1e40af;
         }
 
+    .okucia-step-meta {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.75rem;
+        color: #6b7280;
+        white-space: nowrap;
+        padding-top: 0.25rem;
+    }
+
     .okucia-label {
         display: block;
         font-size: 0.9375rem;
         font-weight: 600;
         color: #111827;
         line-height: 1.3;
+    }
+
+    .okucia-field-label {
+        display: block;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.375rem;
     }
 
     .okucia-hint {
@@ -143,6 +164,22 @@
         height: 1px;
         background: #eef0f4;
         margin: 1.5rem 0;
+    }
+
+    .okucia-fields-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    @@media (max-width: 640px) {
+        .okucia-fields-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .okucia-field-full {
+        grid-column: 1 / -1;
     }
 
     .okucia-select {
@@ -163,7 +200,7 @@
         transition: border-color 150ms ease, box-shadow 150ms ease;
     }
 
-        .okucia-select:hover {
+        .okucia-select:hover:not(:disabled) {
             border-color: #94a3b8;
         }
 
@@ -173,9 +210,15 @@
             box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.15);
         }
 
+        .okucia-select:disabled {
+            background-color: #f8f9fb;
+            color: #6b7280;
+            cursor: not-allowed;
+        }
+
     .okucia-color-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
         gap: 0.625rem;
     }
 
@@ -202,7 +245,7 @@
             background: #eff4ff;
         }
 
-    .okucia-checkbox {
+    .okucia-radio {
         width: 16px;
         height: 16px;
         accent-color: #1e40af;
@@ -222,6 +265,28 @@
         font-size: 0.875rem;
         color: #111827;
         font-weight: 500;
+    }
+
+    .okucia-notice {
+        margin-top: 0.875rem;
+        padding: 0.75rem 0.875rem;
+        border-radius: 8px;
+        border: 1px solid #fde68a;
+        background: #fffbeb;
+        color: #92400e;
+        font-size: 0.8125rem;
+        line-height: 1.45;
+    }
+
+    .okucia-info {
+        margin-top: 0.875rem;
+        padding: 0.75rem 0.875rem;
+        border-radius: 8px;
+        border: 1px solid #e2e5eb;
+        background: #f8f9fb;
+        color: #4b5563;
+        font-size: 0.8125rem;
+        line-height: 1.45;
     }
 
     .okucia-actions {
@@ -301,9 +366,11 @@
         gap: 0.625rem;
     }
 
-    .okucia-alert-check {
-        font-weight: 700;
-    }
+        .okucia-alert.is-error {
+            border-color: #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
 
     .okucia-summary-title {
         margin: 0 0 1rem;
@@ -311,6 +378,17 @@
         font-weight: 600;
         color: #111827;
     }
+
+    .okucia-summary-group {
+        margin: 1rem 0 0.375rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #6b7280;
+    }
+
+        .okucia-summary-group:first-of-type {
+            margin-top: 0;
+        }
 
     .okucia-summary-list {
         margin: 0;
@@ -320,10 +398,11 @@
     .okucia-summary-row {
         display: flex;
         justify-content: space-between;
-        gap: 1rem;
-        padding: 0.75rem 0;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 0;
         border-bottom: 1px solid #eef0f4;
-        font-size: 0.875rem;
+        font-size: 0.8125rem;
     }
 
         .okucia-summary-row dt {
@@ -337,19 +416,15 @@
             text-align: right;
         }
 
-    .okucia-summary-colors {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-        margin-top: 1rem;
-    }
+            .okucia-summary-row dd.is-empty {
+                color: #9ca3af;
+                font-weight: 400;
+            }
 
     .okucia-summary-color-item {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         gap: 0.5rem;
-        font-size: 0.8125rem;
-        color: #374151;
     }
 
     .okucia-swatch-sm {
@@ -372,18 +447,15 @@
     }
 
     @@keyframes okuciaReveal {
-        from
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
 
-    {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 
     .okucia-reveal {
@@ -391,16 +463,13 @@
     }
 
     @@media (prefers-reduced-motion: reduce) {
-        .okucia-reveal
+        .okucia-reveal {
+            animation: none;
+        }
 
-    {
-        animation: none;
-    }
-
-    .okucia-progress-fill {
-        transition: none;
-    }
-
+        .okucia-progress-fill {
+            transition: none;
+        }
     }
 </style>
 
@@ -411,7 +480,7 @@
         <div>
             <h1 class="okucia-title">Wybór okuć okiennych</h1>
             <p class="okucia-subtitle">
-                Dobierz system, rodzinę profili, wykończenie kolorystyczne oraz wariant zamka.
+                Kolejność kroków: system, rodzina, parametry bazowe (5 pól), okucia i czujniki oraz dobór zamka na podstawie wybranych elementów.
             </p>
         </div>
         <button type="button" class="okucia-btn-ghost" @onclick="ResetForm">
@@ -422,21 +491,24 @@
     <div class="okucia-progress" aria-label="Postęp konfiguracji">
         <div class="okucia-progress-meta">
             <span>Postęp konfiguracji</span>
-            <span class="okucia-mono">@CompletedSteps / 4</span>
+            <span class="okucia-mono">@CompletedSteps / 5</span>
         </div>
         <div class="okucia-progress-track">
-            <div class="okucia-progress-fill" style="width: @(CompletedSteps * 25)%"></div>
+            <div class="okucia-progress-fill" style="width: @(CompletedSteps * 20)%"></div>
         </div>
     </div>
 
     <div class="okucia-grid">
         <section class="okucia-card">
+            @* ==================== KROK 01: a_system ==================== *@
             <div class="okucia-step">
                 <div class="okucia-step-head">
-                    <span class="okucia-step-num @(selectedSystemId > 0 ? "is-done" : "is-active")">01</span>
-                    <div>
-                        <label for="systemSelect" class="okucia-label">System</label>
-                        <p class="okucia-hint">Bazowy profil okna użyty w projekcie.</p>
+                    <div class="okucia-step-title-wrap">
+                        <span class="okucia-step-num @(selectedSystemId > 0 ? "is-done" : "is-active")">01</span>
+                        <div>
+                            <label for="systemSelect" class="okucia-label">System (a_system)</label>
+                            <p class="okucia-hint">Bazowy profil okna użyty w projekcie.</p>
+                        </div>
                     </div>
                 </div>
                 <select id="systemSelect"
@@ -444,86 +516,359 @@
                         @bind="selectedSystemId"
                         @bind:after="OnSystemChanged">
                     <option value="0">-- Wybierz --</option>
-                    @foreach (var s in systems)
+                    @foreach (var s in a_system)
                     {
                         <option value="@s.Id">@s.Name</option>
                     }
                 </select>
             </div>
 
+            @* ==================== KROK 02: a_rodzina ==================== *@
             @if (selectedSystemId > 0)
             {
                 <div class="okucia-divider"></div>
                 <div class="okucia-step okucia-reveal">
                     <div class="okucia-step-head">
-                        <span class="okucia-step-num @(selectedFamilyId > 0 ? "is-done" : "is-active")">02</span>
-                        <div>
-                            <label for="familySelect" class="okucia-label">Rodzina</label>
-                            <p class="okucia-hint">Wybór zamka (krok 04) dostępny jest dla rodziny imperial.</p>
+                        <div class="okucia-step-title-wrap">
+                            <span class="okucia-step-num @(selectedFamilyId > 0 ? "is-done" : "is-active")">02</span>
+                            <div>
+                                <label for="familySelect" class="okucia-label">Rodzina (a_rodzina)</label>
+                                <p class="okucia-hint">
+                                    Warunek: <span class="okucia-mono">NazwaTabeli = "A_system"</span> · <span class="okucia-mono">IdOpcji = @selectedSystemId</span>.
+                                </p>
+                            </div>
                         </div>
+                        <span class="okucia-step-meta">@FilteredRodzina.Count poz.</span>
                     </div>
                     <select id="familySelect"
                             class="okucia-select"
+                            disabled="@(FilteredRodzina.Count == 0)"
                             @bind="selectedFamilyId"
                             @bind:after="OnFamilyChanged">
                         <option value="0">-- Wybierz --</option>
-                        @foreach (var f in families)
+                        @foreach (var f in FilteredRodzina)
                         {
                             <option value="@f.Id">@f.Name</option>
                         }
                     </select>
+
+                    @if (FilteredRodzina.Count == 0)
+                    {
+                        <div class="okucia-notice">
+                            Brak rekordów w tabeli A_rodzina dla A_system (IdOpcji = @selectedSystemId).
+                        </div>
+                    }
                 </div>
             }
 
+            @* ==================== KROK 03: 5 parametrów bazowych (BEZ a_zamek!) ==================== *@
             @if (selectedFamilyId > 0)
             {
                 <div class="okucia-divider"></div>
                 <div class="okucia-step okucia-reveal">
                     <div class="okucia-step-head">
-                        <span class="okucia-step-num @(selectedColorIds.Any() ? "is-done" : "is-active")">03</span>
-                        <div>
-                            <span class="okucia-label">Kolor</span>
-                            <p class="okucia-hint">Wybierz wszystkie pasujące wykończenia.</p>
+                        <div class="okucia-step-title-wrap">
+                            <span class="okucia-step-num @(Step3Complete ? "is-done" : "is-active")">03</span>
+                            <div>
+                                <span class="okucia-label">Parametry bazowe</span>
+                                <p class="okucia-hint">Uzupełnij kolor, typ, kierunek, rodzaj i listwę, aby odblokować okucia i czujniki.</p>
+                            </div>
+                        </div>
+                        <span class="okucia-step-meta">@Step3CompletedCount / @Step3RequiredCount</span>
+                    </div>
+
+                    @* a_kolor *@
+                    <div style="margin-bottom: 1rem;">
+                        <span class="okucia-field-label">a_kolor</span>
+                        <div class="okucia-color-grid" role="radiogroup" aria-label="Kolor">
+                            @foreach (var c in FilteredKolor)
+                            {
+                                var isSelected = selectedColorId == c.Id;
+                                <label class="okucia-color-tile @(isSelected ? "is-selected" : "")">
+                                    <input class="okucia-radio"
+                                           type="radio"
+                                           name="colorChoice"
+                                           value="@c.Id"
+                                           checked="@isSelected"
+                                           @onchange="() => SelectColor(c.Id)" />
+                                    <span class="okucia-swatch"
+                                          style="background-color: @GetColorSwatch(c.Name);"></span>
+                                    <span class="okucia-color-name">@c.Name</span>
+                                </label>
+                            }
                         </div>
                     </div>
-                    <div class="okucia-color-grid">
-                        @foreach (var c in colors)
+
+                    <div class="okucia-fields-grid">
+                        <div>
+                            <label for="typSelect" class="okucia-field-label">a_typ</label>
+                            <select id="typSelect"
+                                    class="okucia-select"
+                                    disabled="@(FilteredTyp.Count == 0)"
+                                    @bind="selectedTypId"
+                                    @bind:after="OnStep3FieldChanged">
+                                <option value="0">-- Wybierz --</option>
+                                @foreach (var x in FilteredTyp)
+                                {
+                                    <option value="@x.Id">@x.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="kierunekSelect" class="okucia-field-label">a_kierunek</label>
+                            <select id="kierunekSelect"
+                                    class="okucia-select"
+                                    disabled="@(FilteredKierunek.Count == 0)"
+                                    @bind="selectedKierunekId"
+                                    @bind:after="OnStep3FieldChanged">
+                                <option value="0">-- Wybierz --</option>
+                                @foreach (var x in FilteredKierunek)
+                                {
+                                    <option value="@x.Id">@x.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="rodzajSelect" class="okucia-field-label">a_rodzaj</label>
+                            <select id="rodzajSelect"
+                                    class="okucia-select"
+                                    disabled="@(FilteredRodzaj.Count == 0)"
+                                    @bind="selectedRodzajId"
+                                    @bind:after="OnStep3FieldChanged">
+                                <option value="0">-- Wybierz --</option>
+                                @foreach (var x in FilteredRodzaj)
+                                {
+                                    <option value="@x.Id">@x.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="listwaSelect" class="okucia-field-label">a_listwa</label>
+                            <select id="listwaSelect"
+                                    class="okucia-select"
+                                    disabled="@(FilteredListwa.Count == 0)"
+                                    @bind="selectedListwaId"
+                                    @bind:after="OnStep3FieldChanged">
+                                <option value="0">-- Wybierz --</option>
+                                @foreach (var x in FilteredListwa)
+                                {
+                                    <option value="@x.Id">@x.Name</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    @if (!Step3Complete)
+                    {
+                        <div class="okucia-info">
+                            Aby odblokować krok 04, uzupełnij wszystkie opcje kroku 03. Brakuje jeszcze: <span class="okucia-mono">@(Step3RequiredCount - Step3CompletedCount)</span>.
+                        </div>
+                    }
+                </div>
+            }
+
+            @* ==================== KROK 04: Okucia, czujniki, baryłka i zaczep ==================== *@
+            @if (Step3Complete)
+            {
+                <div class="okucia-divider"></div>
+                <div class="okucia-step okucia-reveal">
+                    <div class="okucia-step-head">
+                        <div class="okucia-step-title-wrap">
+                            <span class="okucia-step-num @(Step4Complete ? "is-done" : "is-active")">04</span>
+                            <div>
+                                <span class="okucia-label">Okucia i czujniki</span>
+                                <p class="okucia-hint">
+                                    Wybór <span class="okucia-mono">a_e_kaseta</span>, <span class="okucia-mono">a_barylka</span> oraz <span class="okucia-mono">a_e_zaczep</span> zawęża dostępne zamki w kroku 05.
+                                </p>
+                            </div>
+                        </div>
+                        <span class="okucia-step-meta">@Step4CompletedCount / @Step4RequiredCount</span>
+                    </div>
+
+                    <div class="okucia-fields-grid">
+                        <div>
+                            <label for="eKasetaSelect" class="okucia-field-label">a_e_kaseta</label>
+                            <select id="eKasetaSelect"
+                                    class="okucia-select"
+                                    disabled="@(FilteredEKaseta.Count == 0)"
+                                    @bind="selectedEKasetaId"
+                                    @bind:after="OnLockSourceChanged">
+                                <option value="0">-- Wybierz --</option>
+                                @foreach (var x in FilteredEKaseta)
+                                {
+                                    <option value="@x.Id">@x.Name</option>
+                                }
+                            </select>
+                            @if (FilteredEKaseta.Count == 0)
+                            {
+                                <div class="okucia-notice">Brak rekordów w tabeli A_e_kaseta.</div>
+                            }
+                        </div>
+
+                        <div>
+                            <label for="barylkaSelect" class="okucia-field-label">a_barylka</label>
+                            <select id="barylkaSelect"
+                                    class="okucia-select"
+                                    disabled="@(FilteredBarylka.Count == 0)"
+                                    @bind="selectedBarylkaId"
+                                    @bind:after="OnLockSourceChanged">
+                                <option value="0">-- Wybierz --</option>
+                                @foreach (var x in FilteredBarylka)
+                                {
+                                    <option value="@x.Id">@x.Name</option>
+                                }
+                            </select>
+                            @if (FilteredBarylka.Count == 0)
+                            {
+                                <div class="okucia-notice">Brak rekordów w tabeli A_barylka.</div>
+                            }
+                        </div>
+
+                        <div>
+                            <label for="eZaczepSelect" class="okucia-field-label">a_e_zaczep</label>
+                            <select id="eZaczepSelect"
+                                    class="okucia-select"
+                                    disabled="@(FilteredEZaczep.Count == 0)"
+                                    @bind="selectedEZaczepId"
+                                    @bind:after="OnLockSourceChanged">
+                                <option value="0">-- Wybierz --</option>
+                                @foreach (var x in FilteredEZaczep)
+                                {
+                                    <option value="@x.Id">@x.Name</option>
+                                }
+                            </select>
+                            @if (FilteredEZaczep.Count == 0)
+                            {
+                                <div class="okucia-notice">Brak rekordów w tabeli A_e_zaczep.</div>
+                            }
+                        </div>
+
+                        @if (FilteredCzujRygiel.Count > 0)
                         {
-                            var isChecked = selectedColorIds.Contains(c.Id);
-                            <label class="okucia-color-tile @(isChecked ? "is-selected" : "")">
-                                <input class="okucia-checkbox"
-                                       type="checkbox"
-                                       checked="@isChecked"
-                                       @onchange="e => ToggleColor(c.Id, e)" />
-                                <span class="okucia-swatch"
-                                      style="background-color: @GetColorSwatch(c.Name);"></span>
-                                <span class="okucia-color-name">@c.Name</span>
-                            </label>
+                            <div>
+                                <label for="czujRygielSelect" class="okucia-field-label">a_czuj_rygiel</label>
+                                <select id="czujRygielSelect"
+                                        class="okucia-select"
+                                        @bind="selectedCzujRygielId"
+                                        @bind:after="OnAnyStep4FieldChanged">
+                                    <option value="0">-- Wybierz --</option>
+                                    @foreach (var x in FilteredCzujRygiel)
+                                    {
+                                        <option value="@x.Id">@x.Name</option>
+                                    }
+                                </select>
+                            </div>
+                        }
+
+                        @if (FilteredCzujZaklucz.Count > 0)
+                        {
+                            <div>
+                                <label for="czujZakluczSelect" class="okucia-field-label">a_czuj_zaklucz</label>
+                                <select id="czujZakluczSelect"
+                                        class="okucia-select"
+                                        @bind="selectedCzujZakluczId"
+                                        @bind:after="OnAnyStep4FieldChanged">
+                                    <option value="0">-- Wybierz --</option>
+                                    @foreach (var x in FilteredCzujZaklucz)
+                                    {
+                                        <option value="@x.Id">@x.Name</option>
+                                    }
+                                </select>
+                            </div>
+                        }
+
+                        @if (FilteredSztywnyLancuch.Count > 0)
+                        {
+                            <div>
+                                <label for="sztywnyLancuchSelect" class="okucia-field-label">a_sztywny_lancuch</label>
+                                <select id="sztywnyLancuchSelect"
+                                        class="okucia-select"
+                                        @bind="selectedSztywnyLancuchId"
+                                        @bind:after="OnAnyStep4FieldChanged">
+                                    <option value="0">-- Wybierz --</option>
+                                    @foreach (var x in FilteredSztywnyLancuch)
+                                    {
+                                        <option value="@x.Id">@x.Name</option>
+                                    }
+                                </select>
+                            </div>
+                        }
+
+                        @if (ShowPrzedluzka)
+                        {
+                            <div>
+                                <label for="przedluzkaSelect" class="okucia-field-label">a_przedluzka</label>
+                                <select id="przedluzkaSelect"
+                                        class="okucia-select"
+                                        @bind="selectedPrzedluzkaId"
+                                        @bind:after="OnAnyStep4FieldChanged">
+                                    <option value="0">-- Wybierz --</option>
+                                    @foreach (var x in FilteredPrzedluzka)
+                                    {
+                                        <option value="@x.Id">@x.Name</option>
+                                    }
+                                </select>
+                            </div>
+                        }
+
+                        @if (FilteredSztywnyDokrecany.Count > 0)
+                        {
+                            <div>
+                                <label for="sztywnyDokrecanySelect" class="okucia-field-label">a_sztywny_dokrecany</label>
+                                <select id="sztywnyDokrecanySelect"
+                                        class="okucia-select"
+                                        @bind="selectedSztywnyDokrecanyId"
+                                        @bind:after="OnAnyStep4FieldChanged">
+                                    <option value="0">-- Wybierz --</option>
+                                    @foreach (var x in FilteredSztywnyDokrecany)
+                                    {
+                                        <option value="@x.Id">@x.Name</option>
+                                    }
+                                </select>
+                            </div>
                         }
                     </div>
                 </div>
             }
 
-            @if (selectedColorIds.Any() && SelectedFamilyName == "imperial")
+            @* ==================== KROK 05: a_zamek (odblokowany po wyborze źródła w kroku 04) ==================== *@
+            @if (ShowZamekStep)
             {
                 <div class="okucia-divider"></div>
                 <div class="okucia-step okucia-reveal">
                     <div class="okucia-step-head">
-                        <span class="okucia-step-num @(selectedZamekId > 0 ? "is-done" : "is-active")">04</span>
-                        <div>
-                            <label for="zamekSelect" class="okucia-label">a_zamek</label>
-                            <p class="okucia-hint">Opcjonalny wariant zamka dla rodziny imperial.</p>
+                        <div class="okucia-step-title-wrap">
+                            <span class="okucia-step-num @(Step5Complete ? "is-done" : "is-active")">05</span>
+                            <div>
+                                <label for="zamekSelect" class="okucia-label">Zamek (a_zamek)</label>
+                                <p class="okucia-hint">
+                                    Filtrowany po wybranych: <span class="okucia-mono">a_e_kaseta</span>, <span class="okucia-mono">a_barylka</span>, <span class="okucia-mono">a_e_zaczep</span> (plus pozycje bez powiązania).
+                                </p>
+                            </div>
                         </div>
+                        <span class="okucia-step-meta">@FilteredZamek.Count poz.</span>
                     </div>
                     <select id="zamekSelect"
                             class="okucia-select"
-                            @bind="selectedZamekId">
+                            disabled="@(FilteredZamek.Count == 0)"
+                            @bind="selectedZamekId"
+                            @bind:after="OnZamekChanged">
                         <option value="0">-- Wybierz --</option>
-                        @foreach (var z in zamki)
+                        @foreach (var z in FilteredZamek)
                         {
                             <option value="@z.Id">@z.Name</option>
                         }
                     </select>
+
+                    @if (FilteredZamek.Count == 0)
+                    {
+                        <div class="okucia-notice">
+                            Brak zamków powiązanych z wybranym zestawem (a_e_kaseta / a_barylka / a_e_zaczep).
+                        </div>
+                    }
                 </div>
             }
 
@@ -532,69 +877,129 @@
                         class="okucia-btn-primary"
                         disabled="@(!CanProceed || saving)"
                         @onclick="Submit">
-                    @(saving ? "Zapisywanie..." : "Zapisz")
+                    @(saving ? "Zapisywanie..." : "Zapisz konfigurację")
                 </button>
 
-                @if (selectedFamilyId > 0 && SelectedFamilyName != "imperial")
+                @if (selectedSystemId > 0 && selectedFamilyId == 0)
                 {
-                    <span class="okucia-action-note">
-                        Zapis jest aktywny wyłącznie dla rodziny „imperial”.
-                    </span>
+                    <span class="okucia-action-note">Wybierz rodzinę w kroku 02.</span>
                 }
-                else if (selectedSystemId > 0 && !CanProceed)
+                else if (selectedFamilyId > 0 && !Step3Complete)
                 {
-                    <span class="okucia-action-note">
-                        Uzupełnij wymagane kroki, aby zapisać konfigurację.
-                    </span>
+                    <span class="okucia-action-note">Uzupełnij wszystkie opcje w kroku 03.</span>
+                }
+                else if (Step3Complete && !Step4Complete)
+                {
+                    <span class="okucia-action-note">Uzupełnij widoczne pola w kroku 04.</span>
+                }
+                else if (Step4Complete && !Step5Complete)
+                {
+                    <span class="okucia-action-note">Wybierz zamek w kroku 05, aby zapisać konfigurację.</span>
                 }
             </div>
 
             @if (!string.IsNullOrEmpty(message))
             {
-                <div class="okucia-alert" role="status">
-                    <span class="okucia-alert-check" aria-hidden="true">✓</span>
+                <div class="okucia-alert @(isError ? "is-error" : "")" role="status">
+                    <span aria-hidden="true">@(isError ? "!" : "✓")</span>
                     <span>@message</span>
                 </div>
             }
         </section>
 
+        @* ==================== PODSUMOWANIE (tylko podgląd — bez selecta!) ==================== *@
         <aside class="okucia-summary">
             <h2 class="okucia-summary-title">Podsumowanie konfiguracji</h2>
 
+            <div class="okucia-summary-group">Krok 01–02 · System i rodzina</div>
             <dl class="okucia-summary-list">
                 <div class="okucia-summary-row">
-                    <dt>System</dt>
-                    <dd>@(SelectedSystemName ?? "Nie wybrano")</dd>
+                    <dt>a_system</dt>
+                    <dd class="@(SelectedSystemName is null ? "is-empty" : "")">@(SelectedSystemName ?? "Nie wybrano")</dd>
                 </div>
                 <div class="okucia-summary-row">
-                    <dt>Rodzina</dt>
-                    <dd>@(string.IsNullOrEmpty(SelectedFamilyName) ? "Nie wybrano" : SelectedFamilyName)</dd>
-                </div>
-                <div class="okucia-summary-row">
-                    <dt>Kolory</dt>
-                    <dd class="okucia-mono">
-                        @(selectedColorIds.Any() ? $"{selectedColorIds.Count} szt." : "0 szt.")
-                    </dd>
-                </div>
-                <div class="okucia-summary-row">
-                    <dt>a_zamek</dt>
-                    <dd>@(SelectedZamekName ?? "Brak")</dd>
+                    <dt>a_rodzina</dt>
+                    <dd class="@(string.IsNullOrEmpty(SelectedFamilyName) ? "is-empty" : "")">@(string.IsNullOrEmpty(SelectedFamilyName) ? "Nie wybrano" : SelectedFamilyName)</dd>
                 </div>
             </dl>
 
-            @if (selectedColorIds.Any())
-            {
-                <div class="okucia-summary-colors">
-                    @foreach (var c in colors.Where(c => selectedColorIds.Contains(c.Id)))
-                    {
-                        <span class="okucia-summary-color-item">
-                            <span class="okucia-swatch-sm"
-                                  style="background-color: @GetColorSwatch(c.Name);"></span>
-                            @c.Name
-                        </span>
-                    }
+            <div class="okucia-summary-group">Krok 03 · Parametry bazowe (@Step3CompletedCount / @Step3RequiredCount)</div>
+            <dl class="okucia-summary-list">
+                <div class="okucia-summary-row">
+                    <dt>a_kolor</dt>
+                    <dd class="@(SelectedColorName is null ? "is-empty" : "")">
+                        @if (SelectedColorName is not null)
+                        {
+                            <span class="okucia-summary-color-item">
+                                <span class="okucia-swatch-sm" style="background-color: @GetColorSwatch(SelectedColorName);"></span>
+                                <span>@SelectedColorName</span>
+                            </span>
+                        }
+                        else
+                        {
+                            <span>Nie wybrano</span>
+                        }
+                    </dd>
                 </div>
-            }
+                <div class="okucia-summary-row">
+                    <dt>a_typ</dt>
+                    <dd class="@(SelectedTypName is null ? "is-empty" : "")">@(SelectedTypName ?? "Nie wybrano")</dd>
+                </div>
+                <div class="okucia-summary-row">
+                    <dt>a_kierunek</dt>
+                    <dd class="@(SelectedKierunekName is null ? "is-empty" : "")">@(SelectedKierunekName ?? "Nie wybrano")</dd>
+                </div>
+                <div class="okucia-summary-row">
+                    <dt>a_rodzaj</dt>
+                    <dd class="@(SelectedRodzajName is null ? "is-empty" : "")">@(SelectedRodzajName ?? "Nie wybrano")</dd>
+                </div>
+                <div class="okucia-summary-row">
+                    <dt>a_listwa</dt>
+                    <dd class="@(SelectedListwaName is null ? "is-empty" : "")">@(SelectedListwaName ?? "Nie wybrano")</dd>
+                </div>
+            </dl>
+
+            <div class="okucia-summary-group">Krok 04–05 · Okucia, czujniki i zamek</div>
+            <dl class="okucia-summary-list">
+                <div class="okucia-summary-row">
+                    <dt>a_e_kaseta</dt>
+                    <dd class="@(SelectedEKasetaName is null ? "is-empty" : "")">@(SelectedEKasetaName ?? "Nie wybrano")</dd>
+                </div>
+                <div class="okucia-summary-row">
+                    <dt>a_czuj_rygiel</dt>
+                    <dd class="@(SelectedCzujRygielName is null ? "is-empty" : "")">@(SelectedCzujRygielName ?? "Nie wybrano")</dd>
+                </div>
+                <div class="okucia-summary-row">
+                    <dt>a_czuj_zaklucz</dt>
+                    <dd class="@(SelectedCzujZakluczName is null ? "is-empty" : "")">@(SelectedCzujZakluczName ?? "Nie wybrano")</dd>
+                </div>
+                <div class="okucia-summary-row">
+                    <dt>a_sztywny_lancuch</dt>
+                    <dd class="@(SelectedSztywnyLancuchName is null ? "is-empty" : "")">@(SelectedSztywnyLancuchName ?? "Nie wybrano")</dd>
+                </div>
+                <div class="okucia-summary-row">
+                    <dt>a_barylka</dt>
+                    <dd class="@(SelectedBarylkaName is null ? "is-empty" : "")">@(SelectedBarylkaName ?? "Nie wybrano")</dd>
+                </div>
+                <div class="okucia-summary-row">
+                    <dt>a_e_zaczep</dt>
+                    <dd class="@(SelectedEZaczepName is null ? "is-empty" : "")">@(SelectedEZaczepName ?? "Nie wybrano")</dd>
+                </div>
+                <div class="okucia-summary-row">
+                    <dt>a_przedluzka</dt>
+                    <dd class="@(!ShowPrzedluzka || SelectedPrzedluzkaName is null ? "is-empty" : "")">
+                        @(ShowPrzedluzka ? (SelectedPrzedluzkaName ?? "Nie wybrano") : "Brak powiązania")
+                    </dd>
+                </div>
+                <div class="okucia-summary-row">
+                    <dt>a_sztywny_dokrecany</dt>
+                    <dd class="@(SelectedSztywnyDokrecanyName is null ? "is-empty" : "")">@(SelectedSztywnyDokrecanyName ?? "Nie wybrano")</dd>
+                </div>
+                <div class="okucia-summary-row">
+                    <dt>a_zamek</dt>
+                    <dd class="@(SelectedZamekName is null ? "is-empty" : "")">@(SelectedZamekName ?? "Nie wybrano")</dd>
+                </div>
+            </dl>
 
             <p class="okucia-summary-footer">
                 Stan zapisu: @(CanProceed ? "Gotowe do zapisu" : "W trakcie wyboru")
@@ -604,103 +1009,425 @@
 </div>
 
 @code {
-    private List<SystemItem> systems = new();
-    private List<FamilyItem> families = new();
-    private List<ColorItem> colors = new();
-    private List<ZamekItem> zamki = new();
+    // --- Wspólny warunek relacyjny: NazwaTabeli + IdOpcji ---
+    private static bool MatchesParent(
+        string? nazwaTabeli,
+        int idOpcji,
+        string expectedTable,
+        int expectedOptionId) =>
+        expectedOptionId > 0 &&
+        string.Equals(nazwaTabeli?.Trim(), expectedTable, StringComparison.OrdinalIgnoreCase) &&
+        idOpcji == expectedOptionId;
 
+    // --- Uniwersalne mapowanie: nazwa tabeli -> aktualnie wybrane ID ---
+    private int GetSelectedIdForTable(string? tableName) =>
+        (tableName?.Trim().ToLowerInvariant()) switch
+        {
+            "a_system" => selectedSystemId,
+            "a_rodzina" => selectedFamilyId,
+            "a_kolor" => selectedColorId,
+            "a_typ" => selectedTypId,
+            "a_kierunek" => selectedKierunekId,
+            "a_rodzaj" => selectedRodzajId,
+            "a_listwa" => selectedListwaId,
+            "a_e_kaseta" => selectedEKasetaId,
+            "a_barylka" => selectedBarylkaId,
+            "a_e_zaczep" => selectedEZaczepId,
+            "a_czuj_rygiel" => selectedCzujRygielId,
+            "a_czuj_zaklucz" => selectedCzujZakluczId,
+            "a_sztywny_lancuch" => selectedSztywnyLancuchId,
+            "a_przedluzka" => selectedPrzedluzkaId,
+            "a_sztywny_dokrecany" => selectedSztywnyDokrecanyId,
+            "a_zamek" => selectedZamekId,
+            _ => 0
+        };
+
+    // Uniwersalny filtr dla każdego słownika mającego (NazwaTabeli, IdOpcji):
+    // - puste NazwaTabeli lub IdOpcji <= 0 => opcja zawsze widoczna (np. "1 | nie | | 0")
+    // - relacja do własnej tabeli lub tabel z późniejszych kroków => ignorowana (brak zapętleń)
+    // - w przeciwnym razie => opcja widoczna tylko, gdy GetSelectedIdForTable(NazwaTabeli) == IdOpcji
+    private bool MatchesAnySelectedParentOrUnlinked(
+        string? nazwaTabeli,
+        int idOpcji,
+        string selfTable,
+        params string[] ignoredTables)
+    {
+        if (string.IsNullOrWhiteSpace(nazwaTabeli) || idOpcji <= 0)
+            return true;
+
+        var table = nazwaTabeli.Trim();
+        if (string.Equals(table, selfTable, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (ignoredTables.Any(t => string.Equals(t, table, StringComparison.OrdinalIgnoreCase)))
+            return true;
+
+        return GetSelectedIdForTable(table) == idOpcji;
+    }
+
+    // --- Pełne kolekcje załadowane z bazy ---
+    private List<A_system> a_system = new();
+    private List<A_rodzina> allRodzina = new();
+
+    // Krok 03 (5 pól bazowych)
+    private List<A_kolor> allKolor = new();
+    private List<A_typ> allTyp = new();
+    private List<A_kierunek> allKierunek = new();
+    private List<A_rodzaj> allRodzaj = new();
+    private List<A_listwa> allListwa = new();
+
+    // Krok 04–05 (okucia, czujniki i zamek)
+    private List<A_zamek> allZamek = new();
+    private List<A_e_kaseta> allEKaseta = new();
+    private List<A_czuj_rygiel> allCzujRygiel = new();
+    private List<A_czuj_zaklucz> allCzujZaklucz = new();
+    private List<A_sztywny_lancuch> allSztywnyLancuch = new();
+    private List<A_barylka> allBarylka = new();
+    private List<A_e_zaczep> allEZaczep = new();
+    private List<A_przedluzka> allPrzedluzka = new();
+    private List<A_sztywny_dokrecany> allSztywnyDokrecany = new();
+
+    // --- Wybory ---
     private int selectedSystemId = 0;
     private int selectedFamilyId = 0;
-    private HashSet<int> selectedColorIds = new();
+
+    private int selectedColorId = 0;
+    private int selectedTypId = 0;
+    private int selectedKierunekId = 0;
+    private int selectedRodzajId = 0;
+    private int selectedListwaId = 0;
+
+    private int selectedEKasetaId = 0;
+    private int selectedCzujRygielId = 0;
+    private int selectedCzujZakluczId = 0;
+    private int selectedSztywnyLancuchId = 0;
+    private int selectedBarylkaId = 0;
+    private int selectedEZaczepId = 0;
+    private int selectedPrzedluzkaId = 0;
+    private int selectedSztywnyDokrecanyId = 0;
+
     private int selectedZamekId = 0;
 
     private bool saving = false;
+    private bool isError = false;
     private string message = "";
 
-    private string? SelectedSystemName =>
-        systems.FirstOrDefault(s => s.Id == selectedSystemId)?.Name;
+    // --- Listy Krok 01–02 ---
+    private List<A_rodzina> FilteredRodzina =>
+        allRodzina.Where(x => MatchesParent(x.NazwaTabeli, x.IdOpcji, "A_system", selectedSystemId))
+                  .OrderBy(x => x.Id).ToList();
 
-    private string SelectedFamilyName =>
-        families.FirstOrDefault(f => f.Id == selectedFamilyId)?.Name ?? "";
-
-    private string? SelectedZamekName =>
-        zamki.FirstOrDefault(z => z.Id == selectedZamekId)?.Name;
-
-    private bool CanProceed => selectedColorIds.Any() && SelectedFamilyName == "imperial";
-
-    private int CompletedSteps
+    // --- Listy Krok 03 (a_kolor i a_typ nie mają kolumn NazwaTabeli/IdOpcji w modelu EF) ---
+    private static readonly string[] LaterStepTables =
     {
-        get
-        {
-            var count = 0;
-            if (selectedSystemId > 0) count++;
-            if (selectedFamilyId > 0) count++;
-            if (selectedColorIds.Any()) count++;
-            if (selectedZamekId > 0 && SelectedFamilyName == "imperial") count++;
-            return count;
-        }
-    }
+        "A_e_kaseta", "A_barylka", "A_e_zaczep",
+        "A_czuj_rygiel", "A_czuj_zaklucz", "A_sztywny_lancuch",
+        "A_przedluzka", "A_sztywny_dokrecany", "A_zamek"
+    };
+
+    private List<A_kolor> FilteredKolor => allKolor.OrderBy(x => x.Id).ToList();
+    private List<A_typ> FilteredTyp => allTyp.OrderBy(x => x.Id).ToList();
+    private List<A_kierunek> FilteredKierunek =>
+        allKierunek.Where(x => MatchesAnySelectedParentOrUnlinked(x.NazwaTabeli, x.IdOpcji, "A_kierunek", LaterStepTables))
+                   .OrderBy(x => x.Id).ToList();
+    private List<A_rodzaj> FilteredRodzaj =>
+        allRodzaj.Where(x => MatchesAnySelectedParentOrUnlinked(x.NazwaTabeli, x.IdOpcji, "A_rodzaj", LaterStepTables))
+                 .OrderBy(x => x.Id).ToList();
+    private List<A_listwa> FilteredListwa =>
+        allListwa.Where(x => MatchesAnySelectedParentOrUnlinked(x.NazwaTabeli, x.IdOpcji, "A_listwa", LaterStepTables))
+                 .OrderBy(x => x.Id).ToList();
+
+    // --- Listy Krok 04 (każda tabela wspiera dowolną relację NazwaTabeli + IdOpcji; ignorujemy A_zamek z kroku 05) ---
+    private List<A_e_kaseta> FilteredEKaseta =>
+        allEKaseta.Where(x => MatchesAnySelectedParentOrUnlinked(x.NazwaTabeli, x.IdOpcji, "A_e_kaseta", "A_zamek"))
+                  .OrderBy(x => x.Id).ToList();
+    private List<A_barylka> FilteredBarylka =>
+        allBarylka.Where(x => MatchesAnySelectedParentOrUnlinked(x.NazwaTabeli, x.IdOpcji, "A_barylka", "A_zamek"))
+                  .OrderBy(x => x.Id).ToList();
+    private List<A_e_zaczep> FilteredEZaczep =>
+        allEZaczep.Where(x => MatchesAnySelectedParentOrUnlinked(x.NazwaTabeli, x.IdOpcji, "A_e_zaczep", "A_zamek"))
+                  .OrderBy(x => x.Id).ToList();
+    private List<A_czuj_rygiel> FilteredCzujRygiel =>
+        allCzujRygiel.Where(x => MatchesAnySelectedParentOrUnlinked(x.NazwaTabeli, x.IdOpcji, "A_czuj_rygiel", "A_zamek"))
+                     .OrderBy(x => x.Id).ToList();
+    private List<A_czuj_zaklucz> FilteredCzujZaklucz =>
+        allCzujZaklucz.Where(x => MatchesAnySelectedParentOrUnlinked(x.NazwaTabeli, x.IdOpcji, "A_czuj_zaklucz", "A_zamek"))
+                      .OrderBy(x => x.Id).ToList();
+    private List<A_sztywny_lancuch> FilteredSztywnyLancuch =>
+        allSztywnyLancuch.Where(x => MatchesAnySelectedParentOrUnlinked(x.NazwaTabeli, x.IdOpcji, "A_sztywny_lancuch", "A_zamek"))
+                         .OrderBy(x => x.Id).ToList();
+    private List<A_przedluzka> FilteredPrzedluzka =>
+        allPrzedluzka.Where(x => MatchesAnySelectedParentOrUnlinked(x.NazwaTabeli, x.IdOpcji, "A_przedluzka", "A_zamek"))
+                     .OrderBy(x => x.Id).ToList();
+    private List<A_sztywny_dokrecany> FilteredSztywnyDokrecany =>
+        allSztywnyDokrecany.Where(x => MatchesAnySelectedParentOrUnlinked(x.NazwaTabeli, x.IdOpcji, "A_sztywny_dokrecany", "A_zamek"))
+                           .OrderBy(x => x.Id).ToList();
+
+    // --- Krok 05: a_zamek również korzysta z uniwersalnego filtra (obejmuje a_e_kaseta, a_barylka, a_e_zaczep i inne + puste) ---
+    private List<A_zamek> FilteredZamek =>
+        allZamek.Where(x => MatchesAnySelectedParentOrUnlinked(x.NazwaTabeli, x.IdOpcji, "A_zamek"))
+                .OrderBy(x => x.Id).ToList();
+
+    private bool ShowPrzedluzka => FilteredPrzedluzka.Count > 0;
+    private bool ShowZamekStep => Step3Complete && (selectedEKasetaId > 0 || selectedBarylkaId > 0 || selectedEZaczepId > 0);
+
+    // --- Nazwy wybranych pozycji ---
+    private string? SelectedSystemName => a_system.FirstOrDefault(s => s.Id == selectedSystemId)?.Name;
+    private string SelectedFamilyName => FilteredRodzina.FirstOrDefault(f => f.Id == selectedFamilyId)?.Name ?? "";
+
+    private string? SelectedColorName => FilteredKolor.FirstOrDefault(x => x.Id == selectedColorId)?.Name;
+    private string? SelectedTypName => FilteredTyp.FirstOrDefault(x => x.Id == selectedTypId)?.Name;
+    private string? SelectedKierunekName => FilteredKierunek.FirstOrDefault(x => x.Id == selectedKierunekId)?.Name;
+    private string? SelectedRodzajName => FilteredRodzaj.FirstOrDefault(x => x.Id == selectedRodzajId)?.Name;
+    private string? SelectedListwaName => FilteredListwa.FirstOrDefault(x => x.Id == selectedListwaId)?.Name;
+
+    private string? SelectedEKasetaName => FilteredEKaseta.FirstOrDefault(x => x.Id == selectedEKasetaId)?.Name;
+    private string? SelectedCzujRygielName => FilteredCzujRygiel.FirstOrDefault(x => x.Id == selectedCzujRygielId)?.Name;
+    private string? SelectedCzujZakluczName => FilteredCzujZaklucz.FirstOrDefault(x => x.Id == selectedCzujZakluczId)?.Name;
+    private string? SelectedSztywnyLancuchName => FilteredSztywnyLancuch.FirstOrDefault(x => x.Id == selectedSztywnyLancuchId)?.Name;
+    private string? SelectedBarylkaName => FilteredBarylka.FirstOrDefault(x => x.Id == selectedBarylkaId)?.Name;
+    private string? SelectedEZaczepName => FilteredEZaczep.FirstOrDefault(x => x.Id == selectedEZaczepId)?.Name;
+    private string? SelectedPrzedluzkaName => FilteredPrzedluzka.FirstOrDefault(x => x.Id == selectedPrzedluzkaId)?.Name;
+    private string? SelectedSztywnyDokrecanyName => FilteredSztywnyDokrecany.FirstOrDefault(x => x.Id == selectedSztywnyDokrecanyId)?.Name;
+    private string? SelectedZamekName => FilteredZamek.FirstOrDefault(x => x.Id == selectedZamekId)?.Name;
+
+    // --- Walidacja kroków 01–05 ---
+    private int Step3RequiredCount =>
+        (FilteredKolor.Count > 0 ? 1 : 0) +
+        (FilteredTyp.Count > 0 ? 1 : 0) +
+        (FilteredKierunek.Count > 0 ? 1 : 0) +
+        (FilteredRodzaj.Count > 0 ? 1 : 0) +
+        (FilteredListwa.Count > 0 ? 1 : 0);
+
+    private int Step3CompletedCount =>
+        (FilteredKolor.Any(x => x.Id == selectedColorId) ? 1 : 0) +
+        (FilteredTyp.Any(x => x.Id == selectedTypId) ? 1 : 0) +
+        (FilteredKierunek.Any(x => x.Id == selectedKierunekId) ? 1 : 0) +
+        (FilteredRodzaj.Any(x => x.Id == selectedRodzajId) ? 1 : 0) +
+        (FilteredListwa.Any(x => x.Id == selectedListwaId) ? 1 : 0);
+
+    private bool Step3Complete =>
+        selectedFamilyId > 0 && Step3RequiredCount > 0 && Step3CompletedCount == Step3RequiredCount;
+
+    private int Step4RequiredCount =>
+        (FilteredEKaseta.Count > 0 ? 1 : 0) +
+        (FilteredCzujRygiel.Count > 0 ? 1 : 0) +
+        (FilteredCzujZaklucz.Count > 0 ? 1 : 0) +
+        (FilteredSztywnyLancuch.Count > 0 ? 1 : 0) +
+        (FilteredBarylka.Count > 0 ? 1 : 0) +
+        (FilteredEZaczep.Count > 0 ? 1 : 0) +
+        (ShowPrzedluzka ? 1 : 0) +
+        (FilteredSztywnyDokrecany.Count > 0 ? 1 : 0);
+
+    private int Step4CompletedCount =>
+        (FilteredEKaseta.Any(x => x.Id == selectedEKasetaId) ? 1 : 0) +
+        (FilteredCzujRygiel.Any(x => x.Id == selectedCzujRygielId) ? 1 : 0) +
+        (FilteredCzujZaklucz.Any(x => x.Id == selectedCzujZakluczId) ? 1 : 0) +
+        (FilteredSztywnyLancuch.Any(x => x.Id == selectedSztywnyLancuchId) ? 1 : 0) +
+        (FilteredBarylka.Any(x => x.Id == selectedBarylkaId) ? 1 : 0) +
+        (FilteredEZaczep.Any(x => x.Id == selectedEZaczepId) ? 1 : 0) +
+        (FilteredPrzedluzka.Any(x => x.Id == selectedPrzedluzkaId) ? 1 : 0) +
+        (FilteredSztywnyDokrecany.Any(x => x.Id == selectedSztywnyDokrecanyId) ? 1 : 0);
+
+    private bool Step4Complete =>
+        Step3Complete && Step4CompletedCount == Step4RequiredCount;
+
+    private bool Step5Complete =>
+        ShowZamekStep && (FilteredZamek.Count == 0 || FilteredZamek.Any(x => x.Id == selectedZamekId));
+
+    private bool CanProceed =>
+        selectedSystemId > 0 && selectedFamilyId > 0 && Step3Complete && Step4Complete && Step5Complete;
+
+    private int CompletedSteps =>
+        (selectedSystemId > 0 ? 1 : 0) +
+        (selectedFamilyId > 0 ? 1 : 0) +
+        (Step3Complete ? 1 : 0) +
+        (Step4Complete ? 1 : 0) +
+        (Step5Complete ? 1 : 0);
 
     protected override async Task OnInitializedAsync()
     {
-        systems = await Db.Systems.OrderBy(s => s.Id).ToListAsync();
-        families = await Db.Families.OrderBy(f => f.Id).ToListAsync();
-        colors = await Db.Colors.OrderBy(c => c.Id).ToListAsync();
-        zamki = await Db.Zamki.OrderBy(z => z.Id).ToListAsync();
+        a_system = await Db.A_system.OrderBy(s => s.Id).ToListAsync();
+        allRodzina = await Db.A_rodzina.OrderBy(f => f.Id).ToListAsync();
+
+        allKolor = await Db.A_kolor.OrderBy(x => x.Id).ToListAsync();
+        allTyp = await Db.A_typ.OrderBy(x => x.Id).ToListAsync();
+        allKierunek = await Db.A_kierunek.OrderBy(x => x.Id).ToListAsync();
+        allRodzaj = await Db.A_rodzaj.OrderBy(x => x.Id).ToListAsync();
+        allListwa = await Db.A_listwa.OrderBy(x => x.Id).ToListAsync();
+
+        allZamek = await Db.A_zamek.OrderBy(x => x.Id).ToListAsync();
+        allEKaseta = await Db.A_e_kaseta.OrderBy(x => x.Id).ToListAsync();
+        allCzujRygiel = await Db.A_czuj_rygiel.OrderBy(x => x.Id).ToListAsync();
+        allCzujZaklucz = await Db.A_czuj_zaklucz.OrderBy(x => x.Id).ToListAsync();
+        allSztywnyLancuch = await Db.A_sztywny_lancuch.OrderBy(x => x.Id).ToListAsync();
+        allBarylka = await Db.A_barylka.OrderBy(x => x.Id).ToListAsync();
+        allEZaczep = await Db.A_e_zaczep.OrderBy(x => x.Id).ToListAsync();
+        allPrzedluzka = await Db.A_przedluzka.OrderBy(x => x.Id).ToListAsync();
+        allSztywnyDokrecany = await Db.A_sztywny_dokrecany.OrderBy(x => x.Id).ToListAsync();
     }
 
     private void OnSystemChanged()
     {
         selectedFamilyId = 0;
-        selectedColorIds.Clear();
+        ResetStep3Fields();
+        ResetStep4Fields();
         selectedZamekId = 0;
-        message = "";
+        ClearMessage();
     }
 
     private void OnFamilyChanged()
     {
-        selectedColorIds.Clear();
+        ResetStep3Fields();
+        ResetStep4Fields();
         selectedZamekId = 0;
-        message = "";
+        ClearMessage();
     }
 
-    private void ToggleColor(int colorId, ChangeEventArgs e)
+    private void SelectColor(int colorId)
     {
-        if (e.Value is bool isChecked && isChecked) selectedColorIds.Add(colorId);
-        else selectedColorIds.Remove(colorId);
+        selectedColorId = colorId;
+        OnStep3FieldChanged();
+    }
 
-        if (!CanProceed) selectedZamekId = 0;
+    private void OnStep3FieldChanged()
+    {
+        ClearInvalidSelections();
+        if (!Step3Complete)
+        {
+            ResetStep4Fields();
+            selectedZamekId = 0;
+        }
+        ClearMessage();
+    }
+
+    private void OnAnyStep4FieldChanged()
+    {
+        ClearInvalidSelections();
+        ClearMessage();
+    }
+
+    private void OnLockSourceChanged()
+    {
+        ClearInvalidSelections();
+        ClearMessage();
+    }
+
+    private void OnZamekChanged()
+    {
+        ClearMessage();
+    }
+
+    // Kaskadowe czyszczenie nieaktualnych wyborów po zmianie dowolnej opcji nadrzędnej
+    private void ClearInvalidSelections()
+    {
+        for (var pass = 0; pass < 5; pass++)
+        {
+            var changed = false;
+
+            if (selectedKierunekId > 0 && !FilteredKierunek.Any(x => x.Id == selectedKierunekId)) { selectedKierunekId = 0; changed = true; }
+            if (selectedRodzajId > 0 && !FilteredRodzaj.Any(x => x.Id == selectedRodzajId)) { selectedRodzajId = 0; changed = true; }
+            if (selectedListwaId > 0 && !FilteredListwa.Any(x => x.Id == selectedListwaId)) { selectedListwaId = 0; changed = true; }
+
+            if (selectedEKasetaId > 0 && !FilteredEKaseta.Any(x => x.Id == selectedEKasetaId)) { selectedEKasetaId = 0; changed = true; }
+            if (selectedBarylkaId > 0 && !FilteredBarylka.Any(x => x.Id == selectedBarylkaId)) { selectedBarylkaId = 0; changed = true; }
+            if (selectedEZaczepId > 0 && !FilteredEZaczep.Any(x => x.Id == selectedEZaczepId)) { selectedEZaczepId = 0; changed = true; }
+            if (selectedCzujRygielId > 0 && !FilteredCzujRygiel.Any(x => x.Id == selectedCzujRygielId)) { selectedCzujRygielId = 0; changed = true; }
+            if (selectedCzujZakluczId > 0 && !FilteredCzujZaklucz.Any(x => x.Id == selectedCzujZakluczId)) { selectedCzujZakluczId = 0; changed = true; }
+            if (selectedSztywnyLancuchId > 0 && !FilteredSztywnyLancuch.Any(x => x.Id == selectedSztywnyLancuchId)) { selectedSztywnyLancuchId = 0; changed = true; }
+            if (selectedPrzedluzkaId > 0 && !FilteredPrzedluzka.Any(x => x.Id == selectedPrzedluzkaId)) { selectedPrzedluzkaId = 0; changed = true; }
+            if (selectedSztywnyDokrecanyId > 0 && !FilteredSztywnyDokrecany.Any(x => x.Id == selectedSztywnyDokrecanyId)) { selectedSztywnyDokrecanyId = 0; changed = true; }
+
+            if (selectedZamekId > 0 && !FilteredZamek.Any(x => x.Id == selectedZamekId)) { selectedZamekId = 0; changed = true; }
+
+            if (!changed) break;
+        }
+    }
+
+    private void ResetStep3Fields()
+    {
+        selectedColorId = 0;
+        selectedTypId = 0;
+        selectedKierunekId = 0;
+        selectedRodzajId = 0;
+        selectedListwaId = 0;
+    }
+
+    private void ResetStep4Fields()
+    {
+        selectedEKasetaId = 0;
+        selectedCzujRygielId = 0;
+        selectedCzujZakluczId = 0;
+        selectedSztywnyLancuchId = 0;
+        selectedBarylkaId = 0;
+        selectedEZaczepId = 0;
+        selectedPrzedluzkaId = 0;
+        selectedSztywnyDokrecanyId = 0;
     }
 
     private void ResetForm()
     {
         selectedSystemId = 0;
         selectedFamilyId = 0;
-        selectedColorIds.Clear();
+        ResetStep3Fields();
+        ResetStep4Fields();
         selectedZamekId = 0;
+        ClearMessage();
+    }
+
+    private void ClearMessage()
+    {
         message = "";
+        isError = false;
     }
 
     private async Task Submit()
     {
+        if (!CanProceed) return;
+
         saving = true;
+        ClearMessage();
         try
         {
-            var selectedColors = await Db.Colors
-                .Where(c => selectedColorIds.Contains(c.Id))
+            var selectedColors = await Db.A_kolor
+                .Where(c => c.Id == selectedColorId)
                 .ToListAsync();
 
             var config = new WindowConfig
             {
-                SystemItemId = selectedSystemId,
-                FamilyItemId = selectedFamilyId,
-                ZamekItemId = selectedZamekId > 0 ? selectedZamekId : null,
-                Colors = selectedColors
+                // Krok 01–02
+                A_systemId = selectedSystemId,
+                A_rodzinaId = selectedFamilyId,
+
+                // Krok 03 (zachowana dokładna nazwa TypItemId z Twojego projektu)
+                Colors = selectedColors,
+                TypItemId = FilteredTyp.Any(x => x.Id == selectedTypId) ? selectedTypId : null,
+                A_kierunekId = FilteredKierunek.Any(x => x.Id == selectedKierunekId) ? selectedKierunekId : null,
+                A_rodzajId = FilteredRodzaj.Any(x => x.Id == selectedRodzajId) ? selectedRodzajId : null,
+                A_listwaId = FilteredListwa.Any(x => x.Id == selectedListwaId) ? selectedListwaId : null,
+
+                // Krok 04–05
+                EKasetaId = FilteredEKaseta.Any(x => x.Id == selectedEKasetaId) ? selectedEKasetaId : null,
+                CzujRygielId = FilteredCzujRygiel.Any(x => x.Id == selectedCzujRygielId) ? selectedCzujRygielId : null,
+                CzujZakluczId = FilteredCzujZaklucz.Any(x => x.Id == selectedCzujZakluczId) ? selectedCzujZakluczId : null,
+                SztywnyLancuchId = FilteredSztywnyLancuch.Any(x => x.Id == selectedSztywnyLancuchId) ? selectedSztywnyLancuchId : null,
+                BarylkaId = FilteredBarylka.Any(x => x.Id == selectedBarylkaId) ? selectedBarylkaId : null,
+                EZaczepId = FilteredEZaczep.Any(x => x.Id == selectedEZaczepId) ? selectedEZaczepId : null,
+                PrzedluzkaId = FilteredPrzedluzka.Any(x => x.Id == selectedPrzedluzkaId) ? selectedPrzedluzkaId : null,
+                SztywnyDokrecanyId = FilteredSztywnyDokrecany.Any(x => x.Id == selectedSztywnyDokrecanyId) ? selectedSztywnyDokrecanyId : null,
+                A_zamekId = FilteredZamek.Any(x => x.Id == selectedZamekId) ? selectedZamekId : null
             };
 
             Db.WindowConfigs.Add(config);
             await Db.SaveChangesAsync();
+
+            isError = false;
             message = $"Zapisano (ID: {config.Id})";
+        }
+        catch (Exception ex)
+        {
+            isError = true;
+            message = $"Błąd zapisu: {ex.Message}";
         }
         finally
         {
@@ -713,7 +1440,7 @@
         var n = name.ToLowerInvariant();
         if (n.Contains("9005") || n.Contains("czarn")) return "#18181b";
         if (n.Contains("7016") || n.Contains("antracyt")) return "#374151";
-        if (n.Contains("9016") || n.Contains("biał") || n.Contains("bial")) return "#f8fafc";
+        if (n.Contains("9016") || n.Contains("biał") || n.Contains("inox") || n.Contains("bial")) return "#f8fafc";
         if (n.Contains("srebr") || n.Contains("ev1")) return "#cbd5e1";
         if (n.Contains("szampan") || n.Contains("c32")) return "#b8a58d";
         if (n.Contains("8019") || n.Contains("brąz") || n.Contains("braz")) return "#3f322c";

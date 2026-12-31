@@ -2,56 +2,1138 @@
 @inject AppDbContext Db
 @using Microsoft.EntityFrameworkCore
 
-<h3>Zapisane konfiguracje</h3>
+<PageTitle>Zapisane konfiguracje</PageTitle>
 
-@if (configs is null)
-{
-    <p>Ładowanie...</p>
-}
-else if (!configs.Any())
-{
-    <p class="text-muted">Brak zapisanych konfiguracji.</p>
-}
-else
-{
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>System</th>
-                <th>Rodzina</th>
-                <th>Kolory</th>
-                <th>Zamek</th>
-                <th>Data (UTC)</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var c in configs)
-            {
-                <tr>
-                    <td>@c.Id</td>
-                    <td>@c.SystemItem?.Name</td>
-                    <td>@c.FamilyItem?.Name</td>
-                    <td>@string.Join(", ", c.Colors.Select(x => x.Name))</td>
-                    <td>@c.ZamekItem?.Name</td>
-                    <td>@c.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
-                </tr>
+<style>
+    /* Zabezpieczenie układu flex w szablonie Blazor (MainLayout.razor):
+           bez min-width: 0 na main / .content szeroka treść ściska i zawija menu boczne */
+    main,
+    .content,
+    article.content {
+        min-width: 0;
+    }
+
+    .sidebar {
+        flex-shrink: 0;
+    }
+
+    .historia-shell {
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        width: 100%;
+        max-width: 1200px;
+        min-width: 0;
+        margin: 0 auto;
+        padding: 1.5rem 1rem 3rem;
+        color: #111827;
+        box-sizing: border-box;
+    }
+
+    .historia-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .historia-title {
+        font-size: clamp(1.625rem, 2.8vw, 2.125rem);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.15;
+        margin: 0 0 0.375rem;
+        color: #111827;
+    }
+
+    .historia-subtitle {
+        margin: 0;
+        font-size: 0.9375rem;
+        color: #4b5563;
+    }
+
+    .historia-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        padding: 0 1.25rem;
+        border: none;
+        border-radius: 8px;
+        background: #1e40af;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 150ms ease;
+    }
+
+        .historia-btn-primary:hover:not(:disabled) {
+            background: #1e3a8a;
+        }
+
+        .historia-btn-primary:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.25);
+        }
+
+        .historia-btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+    .historia-btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        padding: 0 1rem;
+        border: 1px solid #cbd1dc;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #111827;
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+        .historia-btn-ghost:hover:not(:disabled) {
+            background: #f8f9fb;
+            border-color: #94a3b8;
+        }
+
+    .historia-btn-edit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.375rem;
+        height: 34px;
+        padding: 0 0.75rem;
+        border: 1px solid #cbd1dc;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #111827;
+        font-family: inherit;
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+        .historia-btn-edit:hover:not(:disabled) {
+            background: #eff4ff;
+            border-color: #93c5fd;
+            color: #1e40af;
+        }
+
+        .historia-btn-edit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+    .historia-btn-danger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.375rem;
+        height: 34px;
+        padding: 0 0.75rem;
+        border: 1px solid #fecaca;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #b91c1c;
+        font-family: inherit;
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+        .historia-btn-danger:hover:not(:disabled) {
+            background: #fef2f2;
+            border-color: #f87171;
+        }
+
+        .historia-btn-danger:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+    .historia-btn-danger-solid {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        padding: 0 1.25rem;
+        border: none;
+        border-radius: 8px;
+        background: #b91c1c;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 150ms ease;
+    }
+
+        .historia-btn-danger-solid:hover:not(:disabled) {
+            background: #991b1b;
+        }
+
+        .historia-btn-danger-solid:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+    .historia-alert {
+        margin-bottom: 1rem;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        border: 1px solid #bbf7d0;
+        background: #f0fdf4;
+        color: #15803d;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+        .historia-alert.is-error {
+            border-color: #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+    .historia-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .historia-search-wrap {
+        position: relative;
+        width: 100%;
+        max-width: 420px;
+    }
+
+    .historia-search-icon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6b7280;
+        pointer-events: none;
+    }
+
+    .historia-search {
+        width: 100%;
+        height: 40px;
+        padding: 0 0.875rem 0 2.375rem;
+        font-family: inherit;
+        font-size: 0.875rem;
+        color: #111827;
+        background: #ffffff;
+        border: 1px solid #cbd1dc;
+        border-radius: 8px;
+        box-sizing: border-box;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+        .historia-search:hover {
+            border-color: #94a3b8;
+        }
+
+        .historia-search:focus-visible {
+            outline: none;
+            border-color: #1e40af;
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.15);
+        }
+
+    .historia-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 0.8125rem;
+        color: #6b7280;
+    }
+
+    .historia-count {
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .historia-sep {
+        margin: 0 0.25rem;
+        color: #9ca3af;
+    }
+
+    .historia-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .historia-record {
+        background: #ffffff;
+        border: 1px solid #e2e5eb;
+        border-radius: 12px;
+        overflow: hidden;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .historia-record-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.875rem 1.25rem;
+        background: #f8f9fb;
+        border-bottom: 1px solid #eef0f4;
+        flex-wrap: wrap;
+    }
+
+    .historia-record-title {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    .historia-record-id {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #4b5563;
+        background: #ffffff;
+        border: 1px solid #e2e5eb;
+        border-radius: 6px;
+        padding: 0.1875rem 0.5rem;
+    }
+
+    .historia-record-system {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .historia-record-lock {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: #1e40af;
+    }
+
+    .historia-record-head-right {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .historia-record-date {
+        font-size: 0.75rem;
+        color: #6b7280;
+        white-space: nowrap;
+        margin-right: 0.375rem;
+    }
+
+    .historia-record-body {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem 1.5rem;
+        padding: 1rem 1.25rem 1.125rem;
+    }
+
+    @@media (max-width: 980px) {
+        .historia-record-body {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 640px) {
+        .historia-record-body {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .historia-group-title {
+        margin: 0 0 0.5rem;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #6b7280;
+    }
+
+    .historia-kv-list {
+        margin: 0;
+        padding: 0;
+    }
+
+    .historia-kv {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.25rem 0;
+        border-bottom: 1px solid #f3f4f6;
+        font-size: 0.8125rem;
+    }
+
+        .historia-kv:last-child {
+            border-bottom: none;
+        }
+
+        .historia-kv dt {
+            color: #6b7280;
+            font-family: "IBM Plex Mono", ui-monospace, monospace;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .historia-kv dd {
+            margin: 0;
+            color: #111827;
+            font-weight: 500;
+            text-align: right;
+            word-break: break-word;
+        }
+
+            .historia-kv dd.is-empty {
+                color: #9ca3af;
+                font-weight: 400;
             }
-        </tbody>
-    </table>
+
+    .historia-indexes-box {
+        border-top: 1px solid #eef0f4;
+        padding: 0.875rem 1.25rem;
+        background: #fafbfc;
+    }
+
+    .historia-indexes-value {
+        margin: 0;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.8125rem;
+        line-height: 1.5;
+        color: #111827;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    .historia-indexes-empty {
+        margin: 0;
+        font-size: 0.8125rem;
+        color: #9ca3af;
+    }
+
+    .historia-colors {
+        display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.25rem 0.625rem;
+    }
+
+    .historia-color-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        color: #111827;
+    }
+
+    .historia-swatch {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        border: 1px solid rgba(17, 24, 39, 0.18);
+        flex-shrink: 0;
+    }
+
+    .historia-empty {
+        background: #ffffff;
+        border: 1px solid #e2e5eb;
+        border-radius: 12px;
+        padding: 4rem 1.5rem;
+        text-align: center;
+    }
+
+    .historia-empty-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .historia-empty-text {
+        margin: 0.5rem auto 1.25rem;
+        max-width: 420px;
+        font-size: 0.875rem;
+        color: #4b5563;
+    }
+
+    .historia-mono {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .historia-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(17, 24, 39, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        z-index: 1000;
+    }
+
+    .historia-modal {
+        width: 100%;
+        max-width: 520px;
+        background: #ffffff;
+        border: 1px solid #e2e5eb;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 20px 40px rgba(17, 24, 39, 0.18);
+    }
+
+    .historia-modal-title {
+        margin: 0 0 0.5rem;
+        font-size: 1.0625rem;
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .historia-modal-text {
+        margin: 0 0 1rem;
+        font-size: 0.875rem;
+        color: #4b5563;
+        line-height: 1.5;
+    }
+
+    .historia-field-label {
+        display: block;
+        margin-bottom: 0.375rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .historia-textarea {
+        width: 100%;
+        min-height: 132px;
+        padding: 0.75rem 0.875rem;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.8125rem;
+        line-height: 1.5;
+        color: #111827;
+        background: #ffffff;
+        border: 1px solid #cbd1dc;
+        border-radius: 8px;
+        box-sizing: border-box;
+        resize: vertical;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+        .historia-textarea:focus-visible {
+            outline: none;
+            border-color: #1e40af;
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.15);
+        }
+
+    .historia-modal-hint {
+        margin: 0.5rem 0 1.25rem;
+        font-size: 0.75rem;
+        color: #6b7280;
+    }
+
+    .historia-modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.625rem;
+    }
+
+    .historia-skel-card {
+        background: #ffffff;
+        border: 1px solid #e2e5eb;
+        border-radius: 12px;
+        padding: 1.25rem;
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .historia-skel {
+        height: 14px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, #eef0f4 25%, #e2e5eb 50%, #eef0f4 75%);
+        background-size: 200% 100%;
+        animation: historiaShimmer 1.4s ease-in-out infinite;
+    }
+
+    @@keyframes historiaShimmer {
+        0% {
+            background-position: 200% 0;
+        }
+
+        100% {
+            background-position: -200% 0;
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .historia-skel {
+            animation: none;
+        }
+    }
+</style>
+
+<div class="historia-shell">
+    <header class="historia-header">
+        <div>
+            <h1 class="historia-title">Zapisane konfiguracje</h1>
+            <p class="historia-subtitle">
+                Pełny podgląd zapisanych zestawów okuć z edycją indeksów materiałowych i usuwaniem rekordów.
+            </p>
+        </div>
+
+        <a href="/" class="historia-btn-primary">
+            Nowa konfiguracja
+        </a>
+    </header>
+
+    @if (!string.IsNullOrEmpty(statusMessage))
+    {
+        <div class="historia-alert @(isError ? "is-error" : "")" role="status">
+            @statusMessage
+        </div>
+    }
+
+    @if (configs is null)
+    {
+        <div class="historia-list" aria-busy="true" aria-label="Ładowanie zapisanych konfiguracji">
+            @for (var i = 0; i < 3; i++)
+            {
+                <div class="historia-skel-card">
+                    <span class="historia-skel" style="width: 35%;"></span>
+                    <span class="historia-skel" style="width: 100%;"></span>
+                    <span class="historia-skel" style="width: 78%;"></span>
+                </div>
+            }
+        </div>
+    }
+    else if (!configs.Any())
+    {
+        <div class="historia-empty">
+            <h2 class="historia-empty-title">Brak zapisanych konfiguracji</h2>
+            <p class="historia-empty-text">
+                Po utworzeniu i zapisaniu zestawu okuć na stronie głównej pojawi się on tutaj.
+            </p>
+            <a href="/" class="historia-btn-primary">
+                Przejdź do konfiguratora
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="historia-toolbar">
+            <div class="historia-search-wrap">
+                <svg class="historia-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.3-4.3"></path>
+                </svg>
+                <input type="search"
+                       class="historia-search"
+                       placeholder="Szukaj po opcji, indeksach materiałowych lub ID..."
+                       aria-label="Szukaj w zapisanych konfiguracjach"
+                       @bind="searchQuery"
+                       @bind:event="oninput" />
+            </div>
+
+            <div class="historia-meta">
+                <span>Wyniki:</span>
+                <span class="historia-mono historia-count">@FilteredConfigs.Count()</span>
+                <span class="historia-sep" aria-hidden="true">·</span>
+                <span>Łącznie:</span>
+                <span class="historia-mono historia-count">@configs.Count</span>
+            </div>
+        </div>
+
+        @if (FilteredConfigs.Any())
+        {
+            <div class="historia-list">
+                @foreach (var c in FilteredConfigs)
+                {
+                    <article class="historia-record">
+                        <div class="historia-record-head">
+                            <div class="historia-record-title">
+                                <span class="historia-record-id historia-mono">#@c.Id</span>
+                                <span class="historia-record-system">
+                                    @(c.A_system?.Name ?? "—") / @(c.A_rodzina?.Name ?? "—")
+                                </span>
+                                @if (c.A_zamek is not null)
+                                {
+                                    <span class="historia-sep" aria-hidden="true">·</span>
+                                    <span class="historia-record-lock">Zamek: @c.A_zamek.Name</span>
+                                }
+                            </div>
+
+                            <div class="historia-record-head-right">
+                                <span class="historia-record-date historia-mono">
+                                    @c.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss") UTC
+                                </span>
+                                <button type="button"
+                                        class="historia-btn-edit"
+                                        disabled="@(deleting || savingEdit)"
+                                        @onclick="() => OpenEdit(c)">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 20h9"></path>
+                                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                                    </svg>
+                                    <span>Edytuj</span>
+                                </button>
+                                <button type="button"
+                                        class="historia-btn-danger"
+                                        disabled="@(deleting || savingEdit)"
+                                        @onclick="() => AskDelete(c)">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 6h18"></path>
+                                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                    </svg>
+                                    <span>Usuń</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="historia-record-body">
+                            @* Grupa 1: Krok 01–03 *@
+                            <div>
+                                <p class="historia-group-title">System i parametry bazowe</p>
+                                <dl class="historia-kv-list">
+                                    <div class="historia-kv">
+                                        <dt>a_system</dt>
+                                        <dd class="@(c.A_system is null ? "is-empty" : "")">@(c.A_system?.Name ?? "Brak")</dd>
+                                    </div>
+                                    <div class="historia-kv">
+                                        <dt>a_rodzina</dt>
+                                        <dd class="@(c.A_rodzina is null ? "is-empty" : "")">@(c.A_rodzina?.Name ?? "Brak")</dd>
+                                    </div>
+                                    <div class="historia-kv">
+                                        <dt>a_kolor</dt>
+                                        <dd class="@(!c.Colors.Any() ? "is-empty" : "")">
+                                            @if (c.Colors.Any())
+                                            {
+                                                <span class="historia-colors">
+                                                    @foreach (var color in c.Colors)
+                                                    {
+                                                        <span class="historia-color-item">
+                                                            <span class="historia-swatch"
+                                                                  style="background-color: @GetColorSwatch(color.Name);"
+                                                                  aria-hidden="true"></span>
+                                                            <span>@color.Name</span>
+                                                        </span>
+                                                    }
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span>Brak</span>
+                                            }
+                                        </dd>
+                                    </div>
+                                    <div class="historia-kv">
+                                        <dt>a_typ</dt>
+                                        <dd class="@(c.TypItemId is null ? "is-empty" : "")">@GetDictName(typNames, c.TypItemId)</dd>
+                                    </div>
+                                    <div class="historia-kv">
+                                        <dt>a_kierunek</dt>
+                                        <dd class="@(c.A_kierunekId is null ? "is-empty" : "")">@GetDictName(kierunekNames, c.A_kierunekId)</dd>
+                                    </div>
+                                    <div class="historia-kv">
+                                        <dt>a_rodzaj</dt>
+                                        <dd class="@(c.A_rodzajId is null ? "is-empty" : "")">@GetDictName(rodzajNames, c.A_rodzajId)</dd>
+                                    </div>
+                                    <div class="historia-kv">
+                                        <dt>a_listwa</dt>
+                                        <dd class="@(c.A_listwaId is null ? "is-empty" : "")">@GetDictName(listwaNames, c.A_listwaId)</dd>
+                                    </div>
+                                </dl>
+                            </div>
+
+                            @* Grupa 2: Okucia i zamek *@
+                            <div>
+                                <p class="historia-group-title">Okucia i zamek</p>
+                                <dl class="historia-kv-list">
+                                    <div class="historia-kv">
+                                        <dt>a_e_kaseta</dt>
+                                        <dd class="@(c.EKasetaId is null ? "is-empty" : "")">@GetDictName(eKasetaNames, c.EKasetaId)</dd>
+                                    </div>
+                                    <div class="historia-kv">
+                                        <dt>a_barylka</dt>
+                                        <dd class="@(c.BarylkaId is null ? "is-empty" : "")">@GetDictName(barylkaNames, c.BarylkaId)</dd>
+                                    </div>
+                                    <div class="historia-kv">
+                                        <dt>a_e_zaczep</dt>
+                                        <dd class="@(c.EZaczepId is null ? "is-empty" : "")">@GetDictName(eZaczepNames, c.EZaczepId)</dd>
+                                    </div>
+                                    <div class="historia-kv">
+                                        <dt>a_zamek</dt>
+                                        <dd class="@(c.A_zamek is null ? "is-empty" : "")">@(c.A_zamek?.Name ?? "Brak")</dd>
+                                    </div>
+                                </dl>
+                            </div>
+
+                            @* Grupa 3: Czujniki i łańcuch *@
+                            <div>
+                                <p class="historia-group-title">Czujniki i łańcuch</p>
+                                <dl class="historia-kv-list">
+                                    <div class="historia-kv">
+                                        <dt>a_czuj_rygiel</dt>
+                                        <dd class="@(c.CzujRygielId is null ? "is-empty" : "")">@GetDictName(czujRygielNames, c.CzujRygielId)</dd>
+                                    </div>
+                                    <div class="historia-kv">
+                                        <dt>a_czuj_zaklucz</dt>
+                                        <dd class="@(c.CzujZakluczId is null ? "is-empty" : "")">@GetDictName(czujZakluczNames, c.CzujZakluczId)</dd>
+                                    </div>
+                                    <div class="historia-kv">
+                                        <dt>a_sztywny_lancuch</dt>
+                                        <dd class="@(c.SztywnyLancuchId is null ? "is-empty" : "")">@GetDictName(sztywnyLancuchNames, c.SztywnyLancuchId)</dd>
+                                    </div>
+                                    <div class="historia-kv">
+                                        <dt>a_przedluzka</dt>
+                                        <dd class="@(c.PrzedluzkaId is null ? "is-empty" : "")">@GetDictName(przedluzkaNames, c.PrzedluzkaId)</dd>
+                                    </div>
+                                    <div class="historia-kv">
+                                        <dt>a_sztywny_dokrecany</dt>
+                                        <dd class="@(c.SztywnyDokrecanyId is null ? "is-empty" : "")">@GetDictName(sztywnyDokrecanyNames, c.SztywnyDokrecanyId)</dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        </div>
+
+                        <div class="historia-indexes-box">
+                            <p class="historia-group-title">Indeksy materiałowe</p>
+                            @if (!string.IsNullOrWhiteSpace(c.IndeksyMaterialowe))
+                            {
+                                <p class="historia-indexes-value">@c.IndeksyMaterialowe</p>
+                            }
+                            else
+                            {
+                                <p class="historia-indexes-empty">Brak wpisanych indeksów materiałowych — kliknij „Edytuj”, aby je uzupełnić.</p>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="historia-empty">
+                <p class="historia-empty-text" style="margin-bottom: 0;">
+                    Brak wyników dla frazy „@searchQuery”.
+                </p>
+            </div>
+        }
+    }
+</div>
+
+@* ---------- MODAL: EDYTUJ INDEKSY MATERIAŁOWE ---------- *@
+@if (editingConfig is not null)
+{
+    <div class="historia-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="historia-modal">
+            <h2 id="editModalTitle" class="historia-modal-title">Edytuj indeksy materiałowe (#@editingConfig.Id)</h2>
+            <p class="historia-modal-text">
+                Konfiguracja: <strong>@(editingConfig.A_system?.Name ?? "—") / @(editingConfig.A_rodzina?.Name ?? "—")</strong>
+            </p>
+            <label for="indeksyInput" class="historia-field-label">Indeksy materiałowe</label>
+            <textarea id="indeksyInput"
+                      class="historia-textarea"
+                      placeholder="np.&#10;IND-100234&#10;IND-200512&#10;IND-300890"
+                      @bind="editIndeksy"
+                      @bind:event="oninput"></textarea>
+            <p class="historia-modal-hint">
+                Możesz wpisać same kody/indeksy materiałowe (jeden w wierszu lub oddzielone przecinkiem).
+            </p>
+            <div class="historia-modal-actions">
+                <button type="button"
+                        class="historia-btn-ghost"
+                        disabled="@savingEdit"
+                        @onclick="CancelEdit">
+                    Anuluj
+                </button>
+                <button type="button"
+                        class="historia-btn-primary"
+                        disabled="@savingEdit"
+                        @onclick="SaveEditAsync">
+                    @(savingEdit ? "Zapisywanie..." : "Zapisz indeksy")
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@* ---------- MODAL: USUŃ KONFIGURACJĘ ---------- *@
+@if (pendingDelete is not null)
+{
+    <div class="historia-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+        <div class="historia-modal">
+            <h2 id="deleteModalTitle" class="historia-modal-title">Usuń konfigurację #@pendingDelete.Id</h2>
+            <p class="historia-modal-text">
+                Czy na pewno chcesz trwale usunąć konfigurację
+                <strong>@(pendingDelete.A_system?.Name ?? "—") / @(pendingDelete.A_rodzina?.Name ?? "—")</strong>?
+                Tej operacji nie można cofnąć.
+            </p>
+            <div class="historia-modal-actions">
+                <button type="button"
+                        class="historia-btn-ghost"
+                        disabled="@deleting"
+                        @onclick="CancelDelete">
+                    Anuluj
+                </button>
+                <button type="button"
+                        class="historia-btn-danger-solid"
+                        disabled="@deleting"
+                        @onclick="ConfirmDeleteAsync">
+                    @(deleting ? "Usuwanie..." : "Usuń konfigurację")
+                </button>
+            </div>
+        </div>
+    </div>
 }
 
 @code {
     private List<WindowConfig>? configs;
+    private string searchQuery = "";
+    private string statusMessage = "";
+    private bool isError = false;
+
+    private WindowConfig? editingConfig;
+    private string editIndeksy = "";
+    private bool savingEdit = false;
+
+    private WindowConfig? pendingDelete;
+    private bool deleting = false;
+
+    // Słowniki pomocnicze
+    private Dictionary<int, string> typNames = new();
+    private Dictionary<int, string> kierunekNames = new();
+    private Dictionary<int, string> rodzajNames = new();
+    private Dictionary<int, string> listwaNames = new();
+    private Dictionary<int, string> eKasetaNames = new();
+    private Dictionary<int, string> barylkaNames = new();
+    private Dictionary<int, string> eZaczepNames = new();
+    private Dictionary<int, string> czujRygielNames = new();
+    private Dictionary<int, string> czujZakluczNames = new();
+    private Dictionary<int, string> sztywnyLancuchNames = new();
+    private Dictionary<int, string> przedluzkaNames = new();
+    private Dictionary<int, string> sztywnyDokrecanyNames = new();
+
+    private IEnumerable<WindowConfig> FilteredConfigs
+    {
+        get
+        {
+            if (configs is null) return Enumerable.Empty<WindowConfig>();
+            if (string.IsNullOrWhiteSpace(searchQuery)) return configs;
+
+            var q = searchQuery.Trim();
+            return configs.Where(c =>
+                c.Id.ToString().Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                (c.A_system?.Name?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (c.A_rodzina?.Name?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (c.A_zamek?.Name?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (c.IndeksyMaterialowe?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                c.Colors.Any(x => x.Name.Contains(q, StringComparison.OrdinalIgnoreCase)) ||
+                MatchesDict(typNames, c.TypItemId, q) ||
+                MatchesDict(kierunekNames, c.A_kierunekId, q) ||
+                MatchesDict(rodzajNames, c.A_rodzajId, q) ||
+                MatchesDict(listwaNames, c.A_listwaId, q) ||
+                MatchesDict(eKasetaNames, c.EKasetaId, q) ||
+                MatchesDict(barylkaNames, c.BarylkaId, q) ||
+                MatchesDict(eZaczepNames, c.EZaczepId, q) ||
+                MatchesDict(czujRygielNames, c.CzujRygielId, q) ||
+                MatchesDict(czujZakluczNames, c.CzujZakluczId, q) ||
+                MatchesDict(sztywnyLancuchNames, c.SztywnyLancuchId, q) ||
+                MatchesDict(przedluzkaNames, c.PrzedluzkaId, q) ||
+                MatchesDict(sztywnyDokrecanyNames, c.SztywnyDokrecanyId, q));
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
+        typNames = await Db.A_typ.ToDictionaryAsync(x => x.Id, x => x.Name);
+        kierunekNames = await Db.A_kierunek.ToDictionaryAsync(x => x.Id, x => x.Name);
+        rodzajNames = await Db.A_rodzaj.ToDictionaryAsync(x => x.Id, x => x.Name);
+        listwaNames = await Db.A_listwa.ToDictionaryAsync(x => x.Id, x => x.Name);
+        eKasetaNames = await Db.A_e_kaseta.ToDictionaryAsync(x => x.Id, x => x.Name);
+        barylkaNames = await Db.A_barylka.ToDictionaryAsync(x => x.Id, x => x.Name);
+        eZaczepNames = await Db.A_e_zaczep.ToDictionaryAsync(x => x.Id, x => x.Name);
+        czujRygielNames = await Db.A_czuj_rygiel.ToDictionaryAsync(x => x.Id, x => x.Name);
+        czujZakluczNames = await Db.A_czuj_zaklucz.ToDictionaryAsync(x => x.Id, x => x.Name);
+        sztywnyLancuchNames = await Db.A_sztywny_lancuch.ToDictionaryAsync(x => x.Id, x => x.Name);
+        przedluzkaNames = await Db.A_przedluzka.ToDictionaryAsync(x => x.Id, x => x.Name);
+        sztywnyDokrecanyNames = await Db.A_sztywny_dokrecany.ToDictionaryAsync(x => x.Id, x => x.Name);
+
         configs = await Db.WindowConfigs
-            .Include(c => c.SystemItem)
-            .Include(c => c.FamilyItem)
-            .Include(c => c.ZamekItem)
+            .Include(c => c.A_system)
+            .Include(c => c.A_rodzina)
+            .Include(c => c.A_zamek)
             .Include(c => c.Colors)
             .OrderByDescending(c => c.CreatedAt)
             .ToListAsync();
+    }
+
+    private void OpenEdit(WindowConfig config)
+    {
+        statusMessage = "";
+        isError = false;
+        editingConfig = config;
+        editIndeksy = config.IndeksyMaterialowe ?? "";
+    }
+
+    private void CancelEdit()
+    {
+        if (savingEdit) return;
+        editingConfig = null;
+        editIndeksy = "";
+    }
+
+    private async Task SaveEditAsync()
+    {
+        if (editingConfig is null || savingEdit) return;
+
+        savingEdit = true;
+        statusMessage = "";
+        isError = false;
+
+        try
+        {
+            var idToUpdate = editingConfig.Id;
+            var cleaned = string.IsNullOrWhiteSpace(editIndeksy) ? null : editIndeksy.Trim();
+
+            var entity = await Db.WindowConfigs.FirstOrDefaultAsync(c => c.Id == idToUpdate);
+            if (entity is null)
+            {
+                isError = true;
+                statusMessage = $"Konfiguracja #{idToUpdate} nie istnieje już w bazie.";
+                configs?.RemoveAll(c => c.Id == idToUpdate);
+            }
+            else
+            {
+                entity.IndeksyMaterialowe = cleaned;
+                await Db.SaveChangesAsync();
+
+                editingConfig.IndeksyMaterialowe = cleaned;
+                isError = false;
+                statusMessage = $"Zapisano indeksy materiałowe dla konfiguracji #{idToUpdate}.";
+            }
+
+            editingConfig = null;
+            editIndeksy = "";
+        }
+        catch (Exception ex)
+        {
+            isError = true;
+            statusMessage = $"Nie udało się zapisać indeksów: {ex.Message}";
+        }
+        finally
+        {
+            savingEdit = false;
+        }
+    }
+
+    private void AskDelete(WindowConfig config)
+    {
+        statusMessage = "";
+        isError = false;
+        pendingDelete = config;
+    }
+
+    private void CancelDelete()
+    {
+        if (deleting) return;
+        pendingDelete = null;
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        if (pendingDelete is null || deleting) return;
+
+        deleting = true;
+        statusMessage = "";
+        isError = false;
+
+        try
+        {
+            var idToDelete = pendingDelete.Id;
+            var entity = await Db.WindowConfigs
+                .Include(c => c.Colors)
+                .FirstOrDefaultAsync(c => c.Id == idToDelete);
+
+            if (entity is null)
+            {
+                configs?.RemoveAll(c => c.Id == idToDelete);
+                statusMessage = $"Konfiguracja #{idToDelete} nie istnieje już w bazie.";
+                isError = false;
+            }
+            else
+            {
+                entity.Colors.Clear();
+                Db.WindowConfigs.Remove(entity);
+                await Db.SaveChangesAsync();
+
+                configs?.RemoveAll(c => c.Id == idToDelete);
+                statusMessage = $"Usunięto konfigurację #{idToDelete}.";
+                isError = false;
+            }
+
+            pendingDelete = null;
+        }
+        catch (Exception ex)
+        {
+            isError = true;
+            statusMessage = $"Nie udało się usunąć konfiguracji: {ex.Message}";
+            pendingDelete = null;
+        }
+        finally
+        {
+            deleting = false;
+        }
+    }
+
+    private static string GetDictName(Dictionary<int, string> map, int? id)
+    {
+        if (id is null or <= 0) return "Brak";
+        return map.TryGetValue(id.Value, out var name) ? name : $"#{id.Value}";
+    }
+
+    private static bool MatchesDict(Dictionary<int, string> map, int? id, string query)
+    {
+        if (id is null or <= 0) return false;
+        return map.TryGetValue(id.Value, out var name) &&
+               name.Contains(query, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string GetColorSwatch(string name)
+    {
+        var n = name.ToLowerInvariant();
+        if (n.Contains("9005") || n.Contains("czarn")) return "#18181b";
+        if (n.Contains("7016") || n.Contains("antracyt")) return "#374151";
+        if (n.Contains("9016") || n.Contains("biał") || n.Contains("inox") || n.Contains("bial")) return "#f8fafc";
+        if (n.Contains("srebr") || n.Contains("ev1")) return "#cbd5e1";
+        if (n.Contains("szampan") || n.Contains("c32")) return "#b8a58d";
+        if (n.Contains("8019") || n.Contains("brąz") || n.Contains("braz")) return "#3f322c";
+        if (n.Contains("złot") || n.Contains("zlot")) return "#b48a4e";
+        return "#94a3b8";
     }
 }

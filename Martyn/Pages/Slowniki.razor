@@ -19,15 +19,19 @@
                 <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.System)">+ Dodaj</button>
             </div>
             <ul class="list-group list-group-flush">
-                @foreach (var s in systems)
+                @foreach (var s in A_system)
                 {
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         @s.Name
                         <span>
                             <button class="btn btn-sm btn-outline-secondary me-1"
-                                    @onclick="() => OpenEdit(DictType.System, s.Id, s.Name)">Edytuj</button>
+                                    @onclick="() => OpenEdit(DictType.System, s.Id, s.Name)">
+                                Edytuj
+                            </button>
                             <button class="btn btn-sm btn-outline-danger"
-                                    @onclick="() => OpenDelete(DictType.System, s.Id, s.Name)">Usuń</button>
+                                    @onclick="() => OpenDelete(DictType.System, s.Id, s.Name)">
+                                Usuń
+                            </button>
                         </span>
                     </li>
                 }
@@ -43,15 +47,26 @@
                 <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.Family)">+ Dodaj</button>
             </div>
             <ul class="list-group list-group-flush">
-                @foreach (var f in families)
+                @foreach (var f in A_rodzina)
                 {
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         @f.Name
+                        @if (!string.IsNullOrEmpty(f.NazwaTabeli) && f.IdOpcji > 0)
+                        {
+                            <span class="text-muted small">
+                                → @GetOptionName(f.NazwaTabeli, f.IdOpcji)
+                                <em>(@f.NazwaTabeli)</em>
+                            </span>
+                        }
                         <span>
                             <button class="btn btn-sm btn-outline-secondary me-1"
-                                    @onclick="() => OpenEdit(DictType.Family, f.Id, f.Name)">Edytuj</button>
+                                    @onclick="() => OpenEdit(DictType.Family, f.Id, f.Name, f.NazwaTabeli, f.IdOpcji)">
+                                Edytuj
+                            </button>
                             <button class="btn btn-sm btn-outline-danger"
-                                    @onclick="() => OpenDelete(DictType.Family, f.Id, f.Name)">Usuń</button>
+                                    @onclick="() => OpenDelete(DictType.Family, f.Id, f.Name)">
+                                Usuń
+                            </button>
                         </span>
                     </li>
                 }
@@ -67,15 +82,19 @@
                 <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.Color)">+ Dodaj</button>
             </div>
             <ul class="list-group list-group-flush">
-                @foreach (var c in colors)
+                @foreach (var c in A_kolor)
                 {
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         @c.Name
                         <span>
                             <button class="btn btn-sm btn-outline-secondary me-1"
-                                    @onclick="() => OpenEdit(DictType.Color, c.Id, c.Name)">Edytuj</button>
+                                    @onclick="() => OpenEdit(DictType.Color, c.Id, c.Name)">
+                                Edytuj
+                            </button>
                             <button class="btn btn-sm btn-outline-danger"
-                                    @onclick="() => OpenDelete(DictType.Color, c.Id, c.Name)">Usuń</button>
+                                    @onclick="() => OpenDelete(DictType.Color, c.Id, c.Name)">
+                                Usuń
+                            </button>
                         </span>
                     </li>
                 }
@@ -91,15 +110,26 @@
                 <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.Zamek)">+ Dodaj</button>
             </div>
             <ul class="list-group list-group-flush">
-                @foreach (var z in zamki)
+                @foreach (var z in A_zamek)
                 {
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         @z.Name
+                        @if (!string.IsNullOrEmpty(z.NazwaTabeli) && z.IdOpcji > 0)
+                        {
+                            <span class="text-muted small">
+                                → @GetOptionName(z.NazwaTabeli, z.IdOpcji)
+                                <em>(@z.NazwaTabeli)</em>
+                            </span>
+                        }
                         <span>
                             <button class="btn btn-sm btn-outline-secondary me-1"
-                                    @onclick="() => OpenEdit(DictType.Zamek, z.Id, z.Name)">Edytuj</button>
+                                    @onclick="() => OpenEdit(DictType.Zamek, z.Id, z.Name, z.NazwaTabeli, z.IdOpcji)">
+                                Edytuj
+                            </button>
                             <button class="btn btn-sm btn-outline-danger"
-                                    @onclick="() => OpenDelete(DictType.Zamek, z.Id, z.Name)">Usuń</button>
+                                    @onclick="() => OpenDelete(DictType.Zamek, z.Id, z.Name)">
+                                Usuń
+                            </button>
                         </span>
                     </li>
                 }
@@ -115,7 +145,7 @@
                 <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.Typ)">+ Dodaj</button>
             </div>
             <ul class="list-group list-group-flush">
-                @foreach (var t in typs)
+                @foreach (var t in A_typ)
                 {
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         @t.Name
@@ -137,12 +167,19 @@
                 <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.Kierunek)">+ Dodaj</button>
             </div>
             <ul class="list-group list-group-flush">
-                @foreach (var k in kierunks)
+                @foreach (var k in A_kierunek)
                 {
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         @k.Name
+                        @if (!string.IsNullOrEmpty(k.NazwaTabeli) && k.IdOpcji > 0)
+                        {
+                            <span class="text-muted small">
+                                → @GetOptionName(k.NazwaTabeli, k.IdOpcji)
+                                <em>(@k.NazwaTabeli)</em>
+                            </span>
+                        }
                         <span>
-                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.Kierunek, k.Id, k.Name)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.Kierunek, k.Id, k.Name, k.NazwaTabeli, k.IdOpcji)">Edytuj</button>
                             <button class="btn btn-sm btn-outline-danger" @onclick="() => OpenDelete(DictType.Kierunek, k.Id, k.Name)">Usuń</button>
                         </span>
                     </li>
@@ -159,12 +196,19 @@
                 <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.Rodzaj)">+ Dodaj</button>
             </div>
             <ul class="list-group list-group-flush">
-                @foreach (var r in rodzajs)
+                @foreach (var r in A_rodzaj)
                 {
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         @r.Name
+                        @if (!string.IsNullOrEmpty(r.NazwaTabeli) && r.IdOpcji > 0)
+                        {
+                            <span class="text-muted small">
+                                → @GetOptionName(r.NazwaTabeli, r.IdOpcji)
+                                <em>(@r.NazwaTabeli)</em>
+                            </span>
+                        }
                         <span>
-                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.Rodzaj, r.Id, r.Name)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.Rodzaj, r.Id, r.Name, r.NazwaTabeli, r.IdOpcji)">Edytuj</button>
                             <button class="btn btn-sm btn-outline-danger" @onclick="() => OpenDelete(DictType.Rodzaj, r.Id, r.Name)">Usuń</button>
                         </span>
                     </li>
@@ -181,13 +225,252 @@
                 <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.Listwa)">+ Dodaj</button>
             </div>
             <ul class="list-group list-group-flush">
-                @foreach (var l in listwas)
+                @foreach (var l in A_listwa)
                 {
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         @l.Name
+                        @if (!string.IsNullOrEmpty(l.NazwaTabeli) && l.IdOpcji > 0)
+                        {
+                            <span class="text-muted small">
+                                → @GetOptionName(l.NazwaTabeli, l.IdOpcji)
+                                <em>(@l.NazwaTabeli)</em>
+                            </span>
+                        }
                         <span>
-                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.Listwa, l.Id, l.Name)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.Listwa, l.Id, l.Name, l.NazwaTabeli, l.IdOpcji)">Edytuj</button>
                             <button class="btn btn-sm btn-outline-danger" @onclick="() => OpenDelete(DictType.Listwa, l.Id, l.Name)">Usuń</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @* ---------- a_e_kaseta ---------- *@
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>a_e_kaseta</span>
+                <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.EKaseta)">+ Dodaj</button>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var x in A_e_kaseta)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @x.Name
+                        @if (!string.IsNullOrEmpty(x.NazwaTabeli) && x.IdOpcji > 0)
+                        {
+                            <span class="text-muted small">
+                                → @GetOptionName(x.NazwaTabeli, x.IdOpcji)
+                                <em>(@x.NazwaTabeli)</em>
+                            </span>
+                        }
+                        <span>
+                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.EKaseta, x.Id, x.Name, x.NazwaTabeli, x.IdOpcji)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => OpenDelete(DictType.EKaseta, x.Id, x.Name)">Usuń</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @* ---------- a_czuj_rygiel ---------- *@
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>a_czuj_rygiel</span>
+                <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.CzujRygiel)">+ Dodaj</button>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var x in A_czuj_rygiel)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @x.Name
+                        @if (!string.IsNullOrEmpty(x.NazwaTabeli) && x.IdOpcji > 0)
+                        {
+                            <span class="text-muted small">
+                                → @GetOptionName(x.NazwaTabeli, x.IdOpcji)
+                                <em>(@x.NazwaTabeli)</em>
+                            </span>
+                        }
+                        <span>
+                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.CzujRygiel, x.Id, x.Name, x.NazwaTabeli, x.IdOpcji)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => OpenDelete(DictType.CzujRygiel, x.Id, x.Name)">Usuń</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @* ---------- a_czuj_zaklucz ---------- *@
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>a_czuj_zaklucz</span>
+                <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.CzujZaklucz)">+ Dodaj</button>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var x in A_czuj_zaklucz)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @x.Name
+                        @if (!string.IsNullOrEmpty(x.NazwaTabeli) && x.IdOpcji > 0)
+                        {
+                            <span class="text-muted small">
+                                → @GetOptionName(x.NazwaTabeli, x.IdOpcji)
+                                <em>(@x.NazwaTabeli)</em>
+                            </span>
+                        }
+                        <span>
+                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.CzujZaklucz, x.Id, x.Name, x.NazwaTabeli, x.IdOpcji)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => OpenDelete(DictType.CzujZaklucz, x.Id, x.Name)">Usuń</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @* ---------- a_sztywny_lancuch ---------- *@
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>a_sztywny_lancuch</span>
+                <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.SztywnyLancuch)">+ Dodaj</button>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var x in A_sztywny_lancuch)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @x.Name
+                        @if (!string.IsNullOrEmpty(x.NazwaTabeli) && x.IdOpcji > 0)
+                        {
+                            <span class="text-muted small">
+                                → @GetOptionName(x.NazwaTabeli, x.IdOpcji)
+                                <em>(@x.NazwaTabeli)</em>
+                            </span>
+                        }
+                        <span>
+                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.SztywnyLancuch, x.Id, x.Name, x.NazwaTabeli, x.IdOpcji)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => OpenDelete(DictType.SztywnyLancuch, x.Id, x.Name)">Usuń</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @* ---------- a_barylka ---------- *@
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>a_barylka</span>
+                <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.Barylka)">+ Dodaj</button>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var x in A_barylka)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @x.Name
+                        @if (!string.IsNullOrEmpty(x.NazwaTabeli) && x.IdOpcji > 0)
+                        {
+                            <span class="text-muted small">
+                                → @GetOptionName(x.NazwaTabeli, x.IdOpcji)
+                                <em>(@x.NazwaTabeli)</em>
+                            </span>
+                        }
+                        <span>
+                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.Barylka, x.Id, x.Name, x.NazwaTabeli, x.IdOpcji)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => OpenDelete(DictType.Barylka, x.Id, x.Name)">Usuń</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @* ---------- a_e_zaczep ---------- *@
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>a_e_zaczep</span>
+                <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.EZaczep)">+ Dodaj</button>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var x in A_e_zaczep)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @x.Name
+                        @if (!string.IsNullOrEmpty(x.NazwaTabeli) && x.IdOpcji > 0)
+                        {
+                            <span class="text-muted small">
+                                → @GetOptionName(x.NazwaTabeli, x.IdOpcji)
+                                <em>(@x.NazwaTabeli)</em>
+                            </span>
+                        }
+                        <span>
+                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.EZaczep, x.Id, x.Name, x.NazwaTabeli, x.IdOpcji)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => OpenDelete(DictType.EZaczep, x.Id, x.Name)">Usuń</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @* ---------- a_przedluzka ---------- *@
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>a_przedluzka</span>
+                <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.Przedluzka)">+ Dodaj</button>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var x in A_przedluzka)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @x.Name
+                        @if (!string.IsNullOrEmpty(x.NazwaTabeli) && x.IdOpcji > 0)
+                        {
+                            <span class="text-muted small">
+                                → @GetOptionName(x.NazwaTabeli, x.IdOpcji)
+                                <em>(@x.NazwaTabeli)</em>
+                            </span>
+                        }
+                        <span>
+                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.Przedluzka, x.Id, x.Name, x.NazwaTabeli, x.IdOpcji)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => OpenDelete(DictType.Przedluzka, x.Id, x.Name)">Usuń</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @* ---------- a_sztywny_dokrecany ---------- *@
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>a_sztywny_dokrecany</span>
+                <button class="btn btn-sm btn-primary" @onclick="() => OpenAdd(DictType.SztywnyDokrecany)">+ Dodaj</button>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var x in A_sztywny_dokrecany)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @x.Name
+                        @if (!string.IsNullOrEmpty(x.NazwaTabeli) && x.IdOpcji > 0)
+                        {
+                            <span class="text-muted small">
+                                → @GetOptionName(x.NazwaTabeli, x.IdOpcji)
+                                <em>(@x.NazwaTabeli)</em>
+                            </span>
+                        }
+                        <span>
+                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => OpenEdit(DictType.SztywnyDokrecany, x.Id, x.Name, x.NazwaTabeli, x.IdOpcji)">Edytuj</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => OpenDelete(DictType.SztywnyDokrecany, x.Id, x.Name)">Usuń</button>
                         </span>
                     </li>
                 }
@@ -202,9 +485,29 @@
        Title="@(modalMode == ModalMode.Add ? $"Dodaj {DictLabel}" : $"Edytuj {DictLabel}")"
        OnConfirm="SaveModal"
        OnCancel="CloseModal"
-       ConfirmDisabled="@string.IsNullOrWhiteSpace(inputName)">
+       ConfirmDisabled="@(!IsFormValid)">
     <label class="form-label">Nazwa</label>
-    <input class="form-control" @bind="inputName" />
+    <input class="form-control mb-3" @bind="inputName" @bind:event="oninput" />
+
+    @if (ActiveTypeHasTablePicker)
+    {
+        <TableOptionPicker TableName="@inputTableName"
+                           OptionId="@inputOptionId"
+                           OnChanged="OnPickerChanged" />
+
+        @if (!string.IsNullOrWhiteSpace(inputTableName) && inputOptionId <= 0)
+        {
+            <div class="text-warning small mt-2">
+                Wybrano tabelę powiązaną — wybierz też opcję albo wyczyść tabelę, aby zapisać bez powiązania.
+            </div>
+        }
+        else if (string.IsNullOrWhiteSpace(inputTableName))
+        {
+            <div class="text-muted small mt-2">
+                Powiązanie z tabelą jest opcjonalne — możesz zapisać pozycję bez wybranej tabeli.
+            </div>
+        }
+    }
 </Modal>
 
 @* ---------- MODAL: USUŃ ---------- *@
@@ -218,17 +521,73 @@
 </Modal>
 
 @code {
-    private List<SystemItem> systems = new();
-    private List<FamilyItem> families = new();
-    private List<ColorItem> colors = new();
-    private List<ZamekItem> zamki = new();
+    private List<A_system> A_system = new();
+    private List<A_rodzina> A_rodzina = new();
+    private List<A_kolor> A_kolor = new();
+    private List<A_zamek> A_zamek = new();
 
-    private List<TypItem> typs = new();
-    private List<KierunekItem> kierunks = new();
-    private List<RodzajItem> rodzajs = new();
-    private List<ListwaItem> listwas = new();
+    private List<A_typ> A_typ = new();
+    private List<A_kierunek> A_kierunek = new();
+    private List<A_rodzaj> A_rodzaj = new();
+    private List<A_listwa> A_listwa = new();
 
-    private enum DictType { System, Family, Color, Zamek, Typ, Kierunek, Rodzaj, Listwa, YesNo }
+    private List<A_e_kaseta> A_e_kaseta = new();
+    private List<A_czuj_rygiel> A_czuj_rygiel = new();
+    private List<A_czuj_zaklucz> A_czuj_zaklucz = new();
+    private List<A_sztywny_lancuch> A_sztywny_lancuch = new();
+    private List<A_barylka> A_barylka = new();
+    private List<A_e_zaczep> A_e_zaczep = new();
+    private List<A_przedluzka> A_przedluzka = new();
+    private List<A_sztywny_dokrecany> A_sztywny_dokrecany = new();
+
+    // Pola formularza
+    private string inputTableName = "";
+    private int inputOptionId = 0;
+
+    private Dictionary<string, Dictionary<int, string>> optionNames = new();
+
+    // Wszystkie encje posiadające pola NazwaTabeli + IdOpcji
+    // (uzupełnione o Kierunek, Rodzaj, Listwa)
+    private bool ActiveTypeHasTablePicker => activeType is
+        DictType.Family or DictType.Zamek or
+        DictType.Kierunek or DictType.Rodzaj or DictType.Listwa or
+        DictType.EKaseta or DictType.CzujRygiel or DictType.CzujZaklucz or
+        DictType.SztywnyLancuch or DictType.Barylka or DictType.EZaczep or
+        DictType.Przedluzka or DictType.SztywnyDokrecany;
+
+    // POPRAWKA: powiązanie jest opcjonalne!
+    // Zapis jest możliwy, gdy:
+    //  - wpisano nazwę, oraz
+    //  - (nie wybrano tabeli I opcji) LUB (wybrano tabelę I opcję > 0).
+    // Blokujemy tylko niepełne powiązanie (wybrana tabela bez opcji).
+    private bool IsFormValid
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(inputName)) return false;
+
+            if (ActiveTypeHasTablePicker)
+            {
+                var hasTable = !string.IsNullOrWhiteSpace(inputTableName);
+                var hasOption = inputOptionId > 0;
+                return hasTable == hasOption;
+            }
+
+            return true;
+        }
+    }
+
+    private void OnPickerChanged((string TableName, int OptionId) value)
+    {
+        inputTableName = value.TableName ?? "";
+        inputOptionId = value.OptionId;
+    }
+
+    private enum DictType
+    {
+        System, Family, Color, Zamek, Typ, Kierunek, Rodzaj, Listwa, YesNo,
+        EKaseta, CzujRygiel, CzujZaklucz, SztywnyLancuch, Barylka, EZaczep, Przedluzka, SztywnyDokrecany
+    }
 
     private enum ModalMode { None, Add, Edit, Delete }
 
@@ -240,15 +599,23 @@
 
     private string DictLabel => activeType switch
     {
-        DictType.System => "system",
-        DictType.Family => "rodzinę",
-        DictType.Color => "kolor",
-        DictType.Zamek => "zamek",
-        DictType.Typ => "typ",
-        DictType.Kierunek => "kierunek",
-        DictType.Rodzaj => "rodzaj",
-        DictType.Listwa => "listwę",
-        DictType.YesNo => "opcję tak/nie",
+        DictType.System => "A_system",
+        DictType.Family => "A_rodzina",
+        DictType.Color => "A_kolor",
+        DictType.Zamek => "A_zamek",
+        DictType.Typ => "A_typ",
+        DictType.Kierunek => "A_kierunek",
+        DictType.Rodzaj => "A_rodzaj",
+        DictType.Listwa => "A_listwa",
+        DictType.YesNo => "Tak_Nie",
+        DictType.EKaseta => "A_e_kaseta",
+        DictType.CzujRygiel => "A_czuj_rygiel",
+        DictType.CzujZaklucz => "A_czuj_zaklucz",
+        DictType.SztywnyLancuch => "A_sztywny_lancuch",
+        DictType.Barylka => "A_barylka",
+        DictType.EZaczep => "A_e_zaczep",
+        DictType.Przedluzka => "A_przedluzka",
+        DictType.SztywnyDokrecany => "A_sztywny_dokrecany",
         _ => ""
     };
 
@@ -259,15 +626,40 @@
 
     private async Task Reload()
     {
-        systems = await Db.Systems.OrderBy(x => x.Id).ToListAsync();
-        families = await Db.Families.OrderBy(x => x.Id).ToListAsync();
-        colors = await Db.Colors.OrderBy(x => x.Id).ToListAsync();
-        zamki = await Db.Zamki.OrderBy(x => x.Id).ToListAsync();
+        A_system = await Db.A_system.OrderBy(x => x.Id).ToListAsync();
+        A_rodzina = await Db.A_rodzina.OrderBy(x => x.Id).ToListAsync();
+        A_kolor = await Db.A_kolor.OrderBy(x => x.Id).ToListAsync();
+        A_zamek = await Db.A_zamek.OrderBy(x => x.Id).ToListAsync();
 
-        typs = await Db.Typ.OrderBy(x => x.Id).ToListAsync();
-        kierunks = await Db.Kierunk.OrderBy(x => x.Id).ToListAsync();
-        rodzajs = await Db.Rodzaj.OrderBy(x => x.Id).ToListAsync();
-        listwas = await Db.Listwa.OrderBy(x => x.Id).ToListAsync();
+        A_typ = await Db.A_typ.OrderBy(x => x.Id).ToListAsync();
+        A_kierunek = await Db.A_kierunek.OrderBy(x => x.Id).ToListAsync();
+        A_rodzaj = await Db.A_rodzaj.OrderBy(x => x.Id).ToListAsync();
+        A_listwa = await Db.A_listwa.OrderBy(x => x.Id).ToListAsync();
+
+        A_e_kaseta = await Db.A_e_kaseta.OrderBy(x => x.Id).ToListAsync();
+        A_czuj_rygiel = await Db.A_czuj_rygiel.OrderBy(x => x.Id).ToListAsync();
+        A_czuj_zaklucz = await Db.A_czuj_zaklucz.OrderBy(x => x.Id).ToListAsync();
+        A_sztywny_lancuch = await Db.A_sztywny_lancuch.OrderBy(x => x.Id).ToListAsync();
+        A_barylka = await Db.A_barylka.OrderBy(x => x.Id).ToListAsync();
+        A_e_zaczep = await Db.A_e_zaczep.OrderBy(x => x.Id).ToListAsync();
+        A_przedluzka = await Db.A_przedluzka.OrderBy(x => x.Id).ToListAsync();
+        A_sztywny_dokrecany = await Db.A_sztywny_dokrecany.OrderBy(x => x.Id).ToListAsync();
+
+        optionNames.Clear();
+        foreach (var t in DictionaryRegistry.Tables)
+        {
+            var opts = await t.LoadOptions(Db);
+            optionNames[t.TableName] = opts.ToDictionary(o => o.Id, o => o.Name);
+        }
+    }
+
+    private string GetOptionName(string tableName, int optionId)
+    {
+        if (string.IsNullOrEmpty(tableName)) return "—";
+        if (optionNames.TryGetValue(tableName, out var map) &&
+            map.TryGetValue(optionId, out var name))
+            return name;
+        return $"[{tableName}#{optionId}]";
     }
 
     private void OpenAdd(DictType type)
@@ -275,16 +667,21 @@
         activeType = type;
         activeId = 0;
         inputName = "";
+        inputTableName = "";
+        inputOptionId = 0;
         modalMode = ModalMode.Add;
         error = "";
-
     }
 
-    private void OpenEdit(DictType type, int id, string name)
+    // POPRAWKA: brak fire-and-forget "_ = LoadEditExtrasAsync(...)"
+    // Wartości NazwaTabeli i IdOpcji przekazujemy od razu z załadowanej listy — zero wyścigu na DbContext!
+    private void OpenEdit(DictType type, int id, string name, string? tableName = null, int optionId = 0)
     {
         activeType = type;
         activeId = id;
         inputName = name;
+        inputTableName = tableName ?? "";
+        inputOptionId = optionId;
         modalMode = ModalMode.Edit;
         error = "";
     }
@@ -305,48 +702,24 @@
 
     private async Task SaveModal()
     {
+        if (!IsFormValid) return;
+
         error = "";
         try
         {
+            var cleanName = inputName.Trim();
+            var cleanTable = string.IsNullOrWhiteSpace(inputTableName) || inputOptionId <= 0
+                ? ""
+                : inputTableName.Trim();
+            var cleanOptionId = string.IsNullOrEmpty(cleanTable) ? 0 : inputOptionId;
+
             if (modalMode == ModalMode.Add)
             {
-                switch (activeType)
-                {
-                    case DictType.System: Db.Systems.Add(new SystemItem { Name = inputName }); break;
-                    case DictType.Family: Db.Families.Add(new FamilyItem { Name = inputName }); break;
-                    case DictType.Color: Db.Colors.Add(new ColorItem { Name = inputName }); break;
-                    case DictType.Zamek: Db.Zamki.Add(new ZamekItem { Name = inputName }); break;
-                    case DictType.Typ: Db.Typ.Add(new TypItem { Name = inputName }); break;
-                    case DictType.Kierunek: Db.Kierunk.Add(new KierunekItem { Name = inputName }); break;
-                    case DictType.Rodzaj: Db.Rodzaj.Add(new RodzajItem { Name = inputName }); break;
-                    case DictType.Listwa: Db.Listwa.Add(new ListwaItem { Name = inputName }); break;
-                }
+                AddNew(cleanName, cleanTable, cleanOptionId);
             }
             else if (modalMode == ModalMode.Edit)
             {
-                switch (activeType)
-                {
-                    case DictType.System:
-                        var s = await Db.Systems.FindAsync(activeId); if (s != null) s.Name = inputName;
-                        break;
-                    case DictType.Family:
-                        var f = await Db.Families.FindAsync(activeId); if (f != null) f.Name = inputName;
-                        break;
-                    case DictType.Color:
-                        var c = await Db.Colors.FindAsync(activeId); if (c != null) c.Name = inputName;
-                        break;
-                    case DictType.Zamek:
-                        var z = await Db.Zamki.FindAsync(activeId); if (z != null) z.Name = inputName;
-                        break;
-                    case DictType.Typ:
-                        var t = await Db.Typ.FindAsync(activeId); if (t != null) t.Name = inputName; break;
-                    case DictType.Kierunek:
-                        var k = await Db.Kierunk.FindAsync(activeId); if (k != null) k.Name = inputName; break;
-                    case DictType.Rodzaj:
-                        var r = await Db.Rodzaj.FindAsync(activeId); if (r != null) r.Name = inputName; break;
-                    case DictType.Listwa:
-                        var l = await Db.Listwa.FindAsync(activeId); if (l != null) l.Name = inputName; break;
-                }
+                await UpdateExistingAsync(cleanName, cleanTable, cleanOptionId);
             }
 
             await Db.SaveChangesAsync();
@@ -359,6 +732,132 @@
         }
     }
 
+    private void AddNew(string name, string tableName, int optionId)
+    {
+        switch (activeType)
+        {
+            case DictType.System:
+                Db.A_system.Add(new A_system { Name = name });
+                break;
+            case DictType.Family:
+                Db.A_rodzina.Add(new A_rodzina { Name = name, NazwaTabeli = tableName, IdOpcji = optionId });
+                break;
+            case DictType.Color:
+                Db.A_kolor.Add(new A_kolor { Name = name });
+                break;
+            case DictType.Zamek:
+                Db.A_zamek.Add(new A_zamek { Name = name, NazwaTabeli = tableName, IdOpcji = optionId });
+                break;
+            case DictType.Typ:
+                Db.A_typ.Add(new A_typ { Name = name });
+                break;
+            case DictType.Kierunek:
+                Db.A_kierunek.Add(new A_kierunek { Name = name, NazwaTabeli = tableName, IdOpcji = optionId });
+                break;
+            case DictType.Rodzaj:
+                Db.A_rodzaj.Add(new A_rodzaj { Name = name, NazwaTabeli = tableName, IdOpcji = optionId });
+                break;
+            case DictType.Listwa:
+                Db.A_listwa.Add(new A_listwa { Name = name, NazwaTabeli = tableName, IdOpcji = optionId });
+                break;
+            case DictType.EKaseta:
+                Db.A_e_kaseta.Add(new A_e_kaseta { Name = name, NazwaTabeli = tableName, IdOpcji = optionId });
+                break;
+            case DictType.CzujRygiel:
+                Db.A_czuj_rygiel.Add(new A_czuj_rygiel { Name = name, NazwaTabeli = tableName, IdOpcji = optionId });
+                break;
+            case DictType.CzujZaklucz:
+                Db.A_czuj_zaklucz.Add(new A_czuj_zaklucz { Name = name, NazwaTabeli = tableName, IdOpcji = optionId });
+                break;
+            case DictType.SztywnyLancuch:
+                Db.A_sztywny_lancuch.Add(new A_sztywny_lancuch { Name = name, NazwaTabeli = tableName, IdOpcji = optionId });
+                break;
+            case DictType.Barylka:
+                Db.A_barylka.Add(new A_barylka { Name = name, NazwaTabeli = tableName, IdOpcji = optionId });
+                break;
+            case DictType.EZaczep:
+                Db.A_e_zaczep.Add(new A_e_zaczep { Name = name, NazwaTabeli = tableName, IdOpcji = optionId });
+                break;
+            case DictType.Przedluzka:
+                Db.A_przedluzka.Add(new A_przedluzka { Name = name, NazwaTabeli = tableName, IdOpcji = optionId });
+                break;
+            case DictType.SztywnyDokrecany:
+                Db.A_sztywny_dokrecany.Add(new A_sztywny_dokrecany { Name = name, NazwaTabeli = tableName, IdOpcji = optionId });
+                break;
+        }
+    }
+
+    private async Task UpdateExistingAsync(string name, string tableName, int optionId)
+    {
+        switch (activeType)
+        {
+            case DictType.System:
+                var s = await Db.A_system.FindAsync(activeId);
+                if (s != null) s.Name = name;
+                break;
+            case DictType.Family:
+                var f = await Db.A_rodzina.FindAsync(activeId);
+                if (f != null) { f.Name = name; f.NazwaTabeli = tableName; f.IdOpcji = optionId; }
+                break;
+            case DictType.Color:
+                var c = await Db.A_kolor.FindAsync(activeId);
+                if (c != null) c.Name = name;
+                break;
+            case DictType.Zamek:
+                var z = await Db.A_zamek.FindAsync(activeId);
+                if (z != null) { z.Name = name; z.NazwaTabeli = tableName; z.IdOpcji = optionId; }
+                break;
+            case DictType.Typ:
+                var t = await Db.A_typ.FindAsync(activeId);
+                if (t != null) t.Name = name;
+                break;
+            case DictType.Kierunek:
+                var k = await Db.A_kierunek.FindAsync(activeId);
+                if (k != null) { k.Name = name; k.NazwaTabeli = tableName; k.IdOpcji = optionId; }
+                break;
+            case DictType.Rodzaj:
+                var r = await Db.A_rodzaj.FindAsync(activeId);
+                if (r != null) { r.Name = name; r.NazwaTabeli = tableName; r.IdOpcji = optionId; }
+                break;
+            case DictType.Listwa:
+                var l = await Db.A_listwa.FindAsync(activeId);
+                if (l != null) { l.Name = name; l.NazwaTabeli = tableName; l.IdOpcji = optionId; }
+                break;
+            case DictType.EKaseta:
+                var ek = await Db.A_e_kaseta.FindAsync(activeId);
+                if (ek != null) { ek.Name = name; ek.NazwaTabeli = tableName; ek.IdOpcji = optionId; }
+                break;
+            case DictType.CzujRygiel:
+                var cr = await Db.A_czuj_rygiel.FindAsync(activeId);
+                if (cr != null) { cr.Name = name; cr.NazwaTabeli = tableName; cr.IdOpcji = optionId; }
+                break;
+            case DictType.CzujZaklucz:
+                var cz = await Db.A_czuj_zaklucz.FindAsync(activeId);
+                if (cz != null) { cz.Name = name; cz.NazwaTabeli = tableName; cz.IdOpcji = optionId; }
+                break;
+            case DictType.SztywnyLancuch:
+                var sl = await Db.A_sztywny_lancuch.FindAsync(activeId);
+                if (sl != null) { sl.Name = name; sl.NazwaTabeli = tableName; sl.IdOpcji = optionId; }
+                break;
+            case DictType.Barylka:
+                var ba = await Db.A_barylka.FindAsync(activeId);
+                if (ba != null) { ba.Name = name; ba.NazwaTabeli = tableName; ba.IdOpcji = optionId; }
+                break;
+            case DictType.EZaczep:
+                var ez = await Db.A_e_zaczep.FindAsync(activeId);
+                if (ez != null) { ez.Name = name; ez.NazwaTabeli = tableName; ez.IdOpcji = optionId; }
+                break;
+            case DictType.Przedluzka:
+                var pr = await Db.A_przedluzka.FindAsync(activeId);
+                if (pr != null) { pr.Name = name; pr.NazwaTabeli = tableName; pr.IdOpcji = optionId; }
+                break;
+            case DictType.SztywnyDokrecany:
+                var sd = await Db.A_sztywny_dokrecany.FindAsync(activeId);
+                if (sd != null) { sd.Name = name; sd.NazwaTabeli = tableName; sd.IdOpcji = optionId; }
+                break;
+        }
+    }
+
     private async Task ConfirmDelete()
     {
         error = "";
@@ -367,25 +866,41 @@
             switch (activeType)
             {
                 case DictType.System:
-                    var s = await Db.Systems.FindAsync(activeId); if (s != null) Db.Systems.Remove(s);
+                    var s = await Db.A_system.FindAsync(activeId); if (s != null) Db.A_system.Remove(s);
                     break;
                 case DictType.Family:
-                    var f = await Db.Families.FindAsync(activeId); if (f != null) Db.Families.Remove(f);
+                    var f = await Db.A_rodzina.FindAsync(activeId); if (f != null) Db.A_rodzina.Remove(f);
                     break;
                 case DictType.Color:
-                    var c = await Db.Colors.FindAsync(activeId); if (c != null) Db.Colors.Remove(c);
+                    var c = await Db.A_kolor.FindAsync(activeId); if (c != null) Db.A_kolor.Remove(c);
                     break;
                 case DictType.Zamek:
-                    var z = await Db.Zamki.FindAsync(activeId); if (z != null) Db.Zamki.Remove(z);
+                    var z = await Db.A_zamek.FindAsync(activeId); if (z != null) Db.A_zamek.Remove(z);
                     break;
                 case DictType.Typ:
-                    var t = await Db.Typ.FindAsync(activeId); if (t != null) Db.Typ.Remove(t); break;
+                    var t = await Db.A_typ.FindAsync(activeId); if (t != null) Db.A_typ.Remove(t); break;
                 case DictType.Kierunek:
-                    var k = await Db.Kierunk.FindAsync(activeId); if (k != null) Db.Kierunk.Remove(k); break;
+                    var k = await Db.A_kierunek.FindAsync(activeId); if (k != null) Db.A_kierunek.Remove(k); break;
                 case DictType.Rodzaj:
-                    var r = await Db.Rodzaj.FindAsync(activeId); if (r != null) Db.Rodzaj.Remove(r); break;
+                    var r = await Db.A_rodzaj.FindAsync(activeId); if (r != null) Db.A_rodzaj.Remove(r); break;
                 case DictType.Listwa:
-                    var l = await Db.Listwa.FindAsync(activeId); if (l != null) Db.Listwa.Remove(l); break;
+                    var l = await Db.A_listwa.FindAsync(activeId); if (l != null) Db.A_listwa.Remove(l); break;
+                case DictType.EKaseta:
+                    var ek = await Db.A_e_kaseta.FindAsync(activeId); if (ek != null) Db.A_e_kaseta.Remove(ek); break;
+                case DictType.CzujRygiel:
+                    var cr = await Db.A_czuj_rygiel.FindAsync(activeId); if (cr != null) Db.A_czuj_rygiel.Remove(cr); break;
+                case DictType.CzujZaklucz:
+                    var cz = await Db.A_czuj_zaklucz.FindAsync(activeId); if (cz != null) Db.A_czuj_zaklucz.Remove(cz); break;
+                case DictType.SztywnyLancuch:
+                    var sl = await Db.A_sztywny_lancuch.FindAsync(activeId); if (sl != null) Db.A_sztywny_lancuch.Remove(sl); break;
+                case DictType.Barylka:
+                    var ba = await Db.A_barylka.FindAsync(activeId); if (ba != null) Db.A_barylka.Remove(ba); break;
+                case DictType.EZaczep:
+                    var ez = await Db.A_e_zaczep.FindAsync(activeId); if (ez != null) Db.A_e_zaczep.Remove(ez); break;
+                case DictType.Przedluzka:
+                    var pr = await Db.A_przedluzka.FindAsync(activeId); if (pr != null) Db.A_przedluzka.Remove(pr); break;
+                case DictType.SztywnyDokrecany:
+                    var sd = await Db.A_sztywny_dokrecany.FindAsync(activeId); if (sd != null) Db.A_sztywny_dokrecany.Remove(sd); break;
             }
 
             await Db.SaveChangesAsync();
