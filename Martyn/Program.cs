@@ -26,10 +26,46 @@ builder.Services.AddRazorComponents()
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+
+try
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.EnsureCreated();   // lub db.Database.Migrate()
+    using var scope = app.Services.CreateScope();
+
+    var db = scope.ServiceProvider
+        .GetRequiredService<AppDbContext>();
+
+    var logger = scope.ServiceProvider
+        .GetRequiredService<ILogger<Program>>();
+
+    logger.LogWarning("Rozpoczynam inicjalizacjê bazy danych.");
+
+    // Usuniêcie starej bazy danych
+    db.Database.EnsureDeleted();
+
+    logger.LogWarning("Stara baza danych zosta³a usuniêta.");
+
+    // Utworzenie nowej bazy wed³ug aktualnego AppDbContext
+    db.Database.EnsureCreated();
+
+    logger.LogInformation(
+        "Nowa baza danych zosta³a utworzona poprawnie.");
+
+    // Kontrola po³¹czenia
+    if (!db.Database.CanConnect())
+    {
+        throw new Exception(
+            "Nie mo¿na po³¹czyæ siê z now¹ baz¹ danych.");
+    }
+
+    logger.LogInformation(
+        "Po³¹czenie z baz¹ SQLite dzia³a poprawnie.");
+}
+catch (Exception ex)
+{
+    Console.WriteLine("B£¥D INICJALIZACJI BAZY!");
+    Console.WriteLine(ex.ToString());
+
+    throw;
 }
 
 // Configure the HTTP request pipeline.
